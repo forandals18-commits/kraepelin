@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Pauli - Sedang Berlangsung</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .session-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        .session-number {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .timer {
+            color: #764ba2;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+        
+        .timer.warning {
+            color: #dc3545;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .question-box {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+        
+        .numbers {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-size: 3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .number {
+            color: #667eea;
+        }
+        
+        .answer-input {
+            width: 100px;
+            height: 100px;
+            font-size: 3em;
+            text-align: center;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .answer-input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .answer-input.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .answer-input.wrong {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+        
+        .answer-input:disabled {
+            background: #e9ecef;
+            cursor: not-allowed;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            font-size: 1em;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .session-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            text-align: center;
+        }
+        
+        .session-notification.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.show {
+            display: block;
+        }
+        
+        .notification-title {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .notification-message {
+            font-size: 1.2em;
+            color: #666;
+        }
+        
+        .cancel-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        
+        .cancel-btn:hover {
+            background: #c82333;
+        }
+        
+        .warning-message {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .sync-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.8em;
+            color: #28a745;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .sync-indicator.warning {
+            color: #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="session-notification" id="notification">
+        <div class="notification-title">SESI <span id="notifSession"></span></div>
+        <div class="notification-message">Mulai mengerjakan...</div>
+    </div>
+    
+    <div class="container">
+        
+        <div class="header">
+            <div class="session-info">
+                <div class="session-number">
+                    SESI <span id="currentSession">1</span> / 10
+                </div>
+                <div class="timer" id="timer">00:30</div>
+            </div>
+        </div>
+        
+        <div class="question-box">
+            <div class="numbers">
+                <div class="number" id="num1">-</div>
+                <div style="color: #764ba2;">+</div>
+                <div class="number" id="num2">-</div>
+                <div style="color: #764ba2; font-size: 0.8em;">───</div>
+            </div>
+            
+            <input 
+                type="text" 
+                class="answer-input" 
+                id="answer" 
+                maxlength="1" 
+                autofocus
+                placeholder="?"
+            />
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-label">Dijawab</div>
+                <div class="stat-value" id="answered">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Benar</div>
+                <div class="stat-value" id="correct" style="color: #28a745;">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Salah</div>
+                <div class="stat-value" id="wrong" style="color: #dc3545;">0</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentSession = 0;
+        let serverRemainingSeconds = 30;
+        let timerInterval;
+        let syncInterval;
+        let currentQuestion = {};
+        let stats = {
+            answered: 0,
+            correct: 0,
+            wrong: 0
+        };
+        let testLoaded = false;
+        let sessionStartTime = null;
+        
+        // PREVENT BACK BUTTON
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            if (confirm('Anda yakin ingin keluar dari tes? Progress akan hilang!')) {
+                cancelTest();
+            } else {
+                history.pushState(null, null, location.href);
+            }
+        };
+        
+        // PREVENT REFRESH/CLOSE
+        window.addEventListener('beforeunload', function (e) {
+            if (!testLoaded) return;
+            
+            e.preventDefault();
+            e.returnValue = 'Tes sedang berlangsung. Yakin ingin keluar?';
+            return e.returnValue;
+        });
+        
+        // SERVER-SIDE TIMER SYNC
+        async function syncWithServer() {
+            try {
+                const response = await fetch('/check_active_test');
+                const data = await response.json();
+                
+                if (data.has_active_test) {
+                    // Update timer from server
+                    serverRemainingSeconds = data.remaining_seconds;
+                    
+                    // Check if session expired on server
+                    if (data.session_expired) {
+                        await moveToNextSession();
+                    }
+                    
+                    updateTimerDisplay();
+                }
+            } catch (error) {
+                console.error('Sync error:', error);
+                document.getElementById('syncIndicator').classList.add('warning');
+                document.getElementById('syncIndicator').innerHTML = '⚠️ Sync Error';
+            }
+        }
+        
+        // AUTO-RESUME: Check for active test
+        async function initTest() {
+            try {
+                const response = await fetch('/check_active_test');
+                const data = await response.json();
+                
+                if (data.has_active_test) {
+                    // Resume from server state
+                    currentSession = data.current_session;
+                    serverRemainingSeconds = data.remaining_seconds;
+                    sessionStartTime = new Date(data.session_start_time);
+                    
+                    const sessionsData = data.sessions_data;
+                    
+                    // Calculate stats from loaded data
+                    if (sessionsData[currentSession]) {
+                        stats.answered = sessionsData[currentSession].length;
+                        stats.correct = sessionsData[currentSession].filter(item => item.is_correct).length;
+                        stats.wrong = stats.answered - stats.correct;
+                        updateStats();
+                    }
+                    
+                    document.getElementById('currentSession').textContent = currentSession + 1;
+                    
+                    // Check if session already expired
+                    if (data.session_expired) {
+                        await moveToNextSession();
+                    }
+                }
+                
+                testLoaded = true;
+                loadQuestion();
+                startTimer();
+                
+                // Sync with server every 2 seconds
+                syncInterval = setInterval(syncWithServer, 2000);
+                
+                if (data.has_active_test && currentSession === 0) {
+                    showSessionNotification(1);
+                }
+            } catch (error) {
+                console.error('Error loading test:', error);
+                alert('Gagal memuat tes. Silakan coba lagi.');
+                window.location.href = '/user/dashboard';
+            }
+        }
+        
+        initTest();
+        
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                serverRemainingSeconds--;
+                updateTimerDisplay();
+                
+                if (serverRemainingSeconds <= 0) {
+                    moveToNextSession();
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(serverRemainingSeconds / 60);
+            const seconds = serverRemainingSeconds % 60;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            // Warning when < 10 seconds
+            if (serverRemainingSeconds < 10) {
+                timerEl.classList.add('warning');
+            } else {
+                timerEl.classList.remove('warning');
+            }
+        }
+        
+        async function moveToNextSession() {
+            try {
+                const response = await fetch('/next_session', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.test_complete) {
+                    clearInterval(timerInterval);
+                    clearInterval(syncInterval);
+                    testLoaded = false;
+                    window.location.href = '/result';
+                    return;
+                }
+                
+                if (result.success) {
+                    currentSession = result.current_session;
+                    serverRemainingSeconds = 30;
+                    stats.answered = 0;
+                    stats.correct = 0;
+                    stats.wrong = 0;
+                    updateStats();
+                    
+                    document.getElementById('currentSession').textContent = currentSession + 1;
+                    showSessionNotification(currentSession + 1);
+                    loadQuestion();
+                }
+            } catch (error) {
+                console.error('Error moving to next session:', error);
+            }
+        }
+        
+        function showSessionNotification(sessionNum) {
+            document.getElementById('notifSession').textContent = sessionNum;
+            document.getElementById('notification').classList.add('show');
+            document.getElementById('overlay').classList.add('show');
+            
+            setTimeout(() => {
+                document.getElementById('notification').classList.remove('show');
+                document.getElementById('overlay').classList.remove('show');
+            }, 2000);
+        }
+        
+        async function loadQuestion() {
+            const response = await fetch('/get_question');
+            currentQuestion = await response.json();
+            
+            document.getElementById('num1').textContent = currentQuestion.num1;
+            document.getElementById('num2').textContent = currentQuestion.num2;
+            
+            const answerInput = document.getElementById('answer');
+            answerInput.value = '';
+            answerInput.className = 'answer-input';
+            answerInput.disabled = false;
+            answerInput.focus();
+        }
+        
+        async function submitAnswer(answer) {
+            const answerInput = document.getElementById('answer');
+            answerInput.disabled = true;
+            
+            try {
+                const response = await fetch('/submit_answer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        num1: currentQuestion.num1,
+                        num2: currentQuestion.num2,
+                        answer: answer,
+                        session: currentSession
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (!result.success) {
+                    if (result.session_expired) {
+                        alert('Waktu sesi habis! Pindah ke sesi berikutnya.');
+                        await moveToNextSession();
+                        return;
+                    } else {
+                        alert('Error: ' + result.error);
+                        answerInput.disabled = false;
+                        return;
+                    }
+                }
+                
+                stats.answered++;
+                if (result.is_correct) {
+                    stats.correct++;
+                    answerInput.classList.add('correct');
+                } else {
+                    stats.wrong++;
+                    answerInput.classList.add('wrong');
+                }
+                updateStats();
+                
+                setTimeout(() => {
+                    loadQuestion();
+                }, 200);
+            } catch (error) {
+                console.error('Submit error:', error);
+                answerInput.disabled = false;
+                alert('Gagal mengirim jawaban. Coba lagi.');
+            }
+        }
+        
+        function updateStats() {
+            document.getElementById('answered').textContent = stats.answered;
+            document.getElementById('correct').textContent = stats.correct;
+            document.getElementById('wrong').textContent = stats.wrong;
+        }
+        
+        async function confirmCancel() {
+            if (confirm('Yakin ingin membatalkan tes? Semua progress akan hilang!')) {
+                await cancelTest();
+            }
+        }
+        
+        async function cancelTest() {
+            testLoaded = false;
+            clearInterval(timerInterval);
+            clearInterval(syncInterval);
+            
+            await fetch('/cancel_test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            window.location.href = '/user/dashboard';
+        }
+        
+        document.getElementById('answer').addEventListener('input', function(e) {
+            const value = e.target.value;
+            if (value.length === 1 && /^\d$/.test(value)) {
+                submitAnswer(value);
+            }
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            const answerInput = document.getElementById('answer');
+            if (e.key >= '0' && e.key <= '9' && !answerInput.disabled) {
+                answerInput.value = e.key;
+                submitAnswer(e.key);
+            }
+        });
+    </script>
+</body>
+</html>

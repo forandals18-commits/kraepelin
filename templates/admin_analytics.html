@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar h1 {
+            color: #667eea;
+            font-size: 1.8em;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .btn-back {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-back:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: #c82333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+        }
+        
+        .full-width-chart {
+            grid-column: 1 / -1;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .score-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.85em;
+        }
+        
+        .score-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .score-good {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .rank-badge {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #856404;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>📊 ANALYTICS DASHBOARD</h1>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-back">← Kembali</a>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="number">{{ total_users }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Tes</h3>
+                <div class="number">{{ total_tests }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Rata-rata Ketelitian</h3>
+                <div class="number" style="font-size: 2em;">{{ avg_ketelitian }}%</div>
+            </div>
+            <div class="stat-card">
+                <h3>Rata-rata Tempo</h3>
+                <div class="number" style="font-size: 2em;">{{ avg_tempo }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Rata-rata Ketahanan</h3>
+                <div class="number" style="font-size: 2em;">{{ avg_ketahanan }}%</div>
+            </div>
+        </div>
+        
+        <div class="chart-grid">
+            <div class="chart-card full-width-chart">
+                <h2>📈 Aktivitas Tes (30 Hari Terakhir)</h2>
+                <div class="chart-wrapper">
+                    <canvas id="dailyTestsChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h2>🎯 Perbandingan Metrik Rata-rata</h2>
+                <div class="chart-wrapper">
+                    <canvas id="averageMetricsChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h2>👥 Performa User (Ketelitian)</h2>
+                <div class="chart-wrapper">
+                    <canvas id="userPerformanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-card" style="margin-bottom: 30px;">
+            <h2>🏆 Top 5 - Ketelitian Tertinggi</h2>
+            {% if top_ketelitian %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>User</th>
+                            <th>Tanggal</th>
+                            <th>Ketelitian</th>
+                            <th>Total Soal</th>
+                            <th>Tempo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for test in top_ketelitian %}
+                        <tr>
+                            <td><span class="rank-badge">#{{ loop.index }}</span></td>
+                            <td><strong>{{ test.user.username }}</strong></td>
+                            <td>{{ test.test_date.strftime('%d/%m/%Y') }}</td>
+                            <td><span class="score-badge score-excellent">{{ test.ketelitian }}%</span></td>
+                            <td>{{ test.total_answered }}</td>
+                            <td>{{ test.tempo_kerja }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="text-align: center; padding: 30px; color: #666;">Belum ada data tes.</p>
+            {% endif %}
+        </div>
+        
+        <div class="chart-card">
+            <h2>⚡ Top 5 - Tempo Kerja Tercepat</h2>
+            {% if top_tempo %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>User</th>
+                            <th>Tanggal</th>
+                            <th>Tempo Kerja</th>
+                            <th>Total Soal</th>
+                            <th>Ketelitian</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for test in top_tempo %}
+                        <tr>
+                            <td><span class="rank-badge">#{{ loop.index }}</span></td>
+                            <td><strong>{{ test.user.username }}</strong></td>
+                            <td>{{ test.test_date.strftime('%d/%m/%Y') }}</td>
+                            <td><span class="score-badge score-good">{{ test.tempo_kerja }}</span></td>
+                            <td>{{ test.total_answered }}</td>
+                            <td>{{ test.ketelitian }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="text-align: center; padding: 30px; color: #666;">Belum ada data tes.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        // Daily Tests Chart
+        const dailyData = {{ daily_tests | tojson }};
+        const dailyLabels = Object.keys(dailyData);
+        const dailyValues = Object.values(dailyData);
+        
+        new Chart(document.getElementById('dailyTestsChart'), {
+            type: 'line',
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: 'Jumlah Tes',
+                    data: dailyValues,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Average Metrics Chart
+        new Chart(document.getElementById('averageMetricsChart'), {
+            type: 'radar',
+            data: {
+                labels: ['Ketelitian', 'Ketahanan', 'Konsentrasi', 'Stabilitas', 'Tempo/10'],
+                datasets: [{
+                    label: 'Rata-rata Sistem',
+                    data: [
+                        {{ avg_ketelitian }},
+                        {{ avg_ketahanan }},
+                        {{ avg_konsentrasi }},
+                        {{ avg_stabilitas }},
+                        {{ avg_tempo }}
+                    ],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                    pointBackgroundColor: '#667eea',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+        
+        // User Performance Chart
+        const userStats = {{ user_stats | tojson }};
+        const usernames = userStats.map(u => u.username);
+        const userKetelitian = userStats.map(u => u.avg_ketelitian);
+        
+        new Chart(document.getElementById('userPerformanceChart'), {
+            type: 'bar',
+            data: {
+                labels: usernames,
+                datasets: [{
+                    label: 'Rata-rata Ketelitian (%)',
+                    data: userKetelitian,
+                    backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                    borderColor: '#667eea',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

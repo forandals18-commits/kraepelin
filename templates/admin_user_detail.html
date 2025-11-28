@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail User - Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar h1 {
+            color: #667eea;
+            font-size: 1.5em;
+        }
+        
+        .btn-back {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-back:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .user-info-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .user-info-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .info-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: #333;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        .section-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .btn-view {
+            background: #667eea;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        
+        .btn-view:hover {
+            background: #764ba2;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .score-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .score-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .score-good {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .score-average {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .score-poor {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>👤 Detail User: {{ user.username }}</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-back">← Kembali</a>
+    </div>
+    
+    <div class="container">
+        <div class="user-info-card">
+            <h2>Informasi User</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Username</div>
+                    <div class="info-value">{{ user.username }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">{{ user.email }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Tanggal Daftar</div>
+                    <div class="info-value">{{ user.created_at.strftime('%d/%m/%Y') }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Total Tes</div>
+                    <div class="info-value">{{ tests|length }} tes</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section-card">
+            <h2>📊 Riwayat Tes</h2>
+            
+            {% if tests %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Total Soal</th>
+                            <th>Benar</th>
+                            <th>Ketelitian</th>
+                            <th>Ketahanan</th>
+                            <th>Stabilitas</th>
+                            <th>Tempo</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for test in tests %}
+                        <tr>
+                            <td>{{ test.test_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>{{ test.total_answered }}</td>
+                            <td style="color: #28a745; font-weight: bold;">{{ test.total_correct }}</td>
+                            <td>
+                                {% if test.ketelitian >= 90 %}
+                                    <span class="score-badge score-excellent">{{ test.ketelitian }}%</span>
+                                {% elif test.ketelitian >= 80 %}
+                                    <span class="score-badge score-good">{{ test.ketelitian }}%</span>
+                                {% elif test.ketelitian >= 70 %}
+                                    <span class="score-badge score-average">{{ test.ketelitian }}%</span>
+                                {% else %}
+                                    <span class="score-badge score-poor">{{ test.ketelitian }}%</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ test.ketahanan_kerja }}%</td>
+                            <td>{{ test.stabilitas_kerja }}%</td>
+                            <td>{{ test.tempo_kerja }}</td>
+                            <td>
+                                <a href="{{ url_for('view_result', test_id=test.id) }}" class="btn-view">Lihat Detail</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data">
+                    <p>User ini belum pernah melakukan tes.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

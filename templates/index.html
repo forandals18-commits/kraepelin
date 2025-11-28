@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Pauli - Mulai</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        
+        .instruction {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-align: left;
+        }
+        
+        .instruction h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .instruction ul {
+            list-style-position: inside;
+            line-height: 1.8;
+            color: #555;
+        }
+        
+        .instruction li {
+            margin: 10px 0;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .start-btn:active {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>TES PAULI</h1>
+        
+        <div class="instruction">
+            <h2>Instruksi Tes:</h2>
+            <ul>
+                <li>Tes terdiri dari <strong>10 sesi</strong>, masing-masing <strong>30 detik</strong></li>
+                <li>Anda akan diberikan 2 angka yang harus dijumlahkan</li>
+                <li>Tulis jawaban <strong>1 digit terakhir</strong> (contoh: 7+8=15, jawab: 5)</li>
+                <li>Gunakan <strong>keyboard angka</strong> untuk menjawab</li>
+                <li>Setelah menjawab, soal baru akan muncul otomatis</li>
+                <li>Kerjakan sebanyak mungkin dengan teliti</li>
+                <li>Anda akan diberi tahu saat berganti sesi</li>
+            </ul>
+        </div>
+        
+        <button class="start-btn" onclick="startTest()">MULAI TES</button>
+    </div>
+    
+    <script>
+        async function startTest() {
+            const response = await fetch('/start', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                window.location.href = '/test';
+            }
+        }
+    </script>
+</body>
+</html>

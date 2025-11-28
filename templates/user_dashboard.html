@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Tes Pauli</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar h1 {
+            color: #667eea;
+            font-size: 1.8em;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-name {
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .welcome-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .welcome-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .welcome-card p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+        }
+        
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .history-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .history-card h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .btn-view {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        
+        .btn-view:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .score-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .score-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .score-good {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .score-average {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .score-poor {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>📊 TES PAULI</h1>
+        <div class="user-info">
+            <span class="user-name">👤 {{ current_user.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="welcome-card">
+            <h2>Selamat Datang, {{ current_user.username }}! 👋</h2>
+            
+            {% if has_active_test %}
+                <div style="background: #fff3cd; border: 2px solid #ffc107; color: #856404; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <strong>⚠️ Anda memiliki tes yang belum selesai!</strong><br>
+                    Klik tombol di bawah untuk melanjutkan tes.
+                </div>
+                <a href="{{ url_for('test') }}" class="btn-start">📝 LANJUTKAN TES</a>
+            {% else %}
+                <p>Siap untuk mengikuti Tes Pauli? Klik tombol di bawah untuk memulai.</p>
+                <form method="POST" action="{{ url_for('start_test') }}" onsubmit="redirectToTest(event)">
+                    <button type="submit" class="btn-start">🚀 MULAI TES BARU</button>
+                </form>
+            {% endif %}
+        </div>
+        
+        <div class="history-card">
+            <h2>📝 Riwayat Tes Anda</h2>
+            
+            {% if tests %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Total Soal</th>
+                            <th>Benar</th>
+                            <th>Ketelitian</th>
+                            <th>Tempo Kerja</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for test in tests %}
+                        <tr>
+                            <td>{{ test.test_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>{{ test.total_answered }}</td>
+                            <td style="color: #28a745; font-weight: bold;">{{ test.total_correct }}</td>
+                            <td>
+                                {% if test.ketelitian >= 90 %}
+                                    <span class="score-badge score-excellent">{{ test.ketelitian }}%</span>
+                                {% elif test.ketelitian >= 80 %}
+                                    <span class="score-badge score-good">{{ test.ketelitian }}%</span>
+                                {% elif test.ketelitian >= 70 %}
+                                    <span class="score-badge score-average">{{ test.ketelitian }}%</span>
+                                {% else %}
+                                    <span class="score-badge score-poor">{{ test.ketelitian }}%</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ test.tempo_kerja }} soal/sesi</td>
+                            <td>
+                                <a href="{{ url_for('view_result', test_id=test.id) }}" class="btn-view">Lihat Detail</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data">
+                    <p>Belum ada riwayat tes. Mulai tes pertama Anda sekarang!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        async function redirectToTest(event) {
+            event.preventDefault();
+            
+            const response = await fetch('/start_test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (response.ok) {
+                window.location.href = '/test';
+            }
+        }
+    </script>
+</body>
+</html>
