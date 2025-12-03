@@ -62,6 +62,23 @@ class ActiveTest(db.Model):
     session_start_time = db.Column(db.DateTime, default=datetime.utcnow)  # Track per-session time
     last_activity = db.Column(db.DateTime, default=datetime.utcnow)
 
+class TestConfiguration(db.Model):
+    """Store test configuration settings"""
+    id = db.Column(db.Integer, primary_key=True)
+    session_duration = db.Column(db.Integer, default=30)  # seconds
+    total_sessions = db.Column(db.Integer, default=10)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_by = db.Column(db.Integer, db.ForeignKey('user.id'))
+
+def get_test_config():
+    """Get current test configuration or create default"""
+    config = TestConfiguration.query.first()
+    if not config:
+        config = TestConfiguration(session_duration=30, total_sessions=10)
+        db.session.add(config)
+        db.session.commit()
+    return config
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -189,6 +206,45 @@ def admin_delete_user(user_id):
     
     flash(f'User {user.username} berhasil dihapus!', 'success')
     return redirect(url_for('admin_dashboard'))
+
+@app.route('/admin/settings', methods=['GET', 'POST'])
+@login_required
+def admin_settings():
+    if not current_user.is_admin:
+        flash('Anda tidak memiliki akses ke halaman ini!', 'danger')
+        return redirect(url_for('user_dashboard'))
+    
+    config = get_test_config()
+    
+    if request.method == 'POST':
+        try:
+            session_duration = int(request.form.get('session_duration'))
+            total_sessions = int(request.form.get('total_sessions'))
+            
+            # Validation
+            if session_duration < 10 or session_duration > 600:
+                flash('Durasi sesi harus antara 10-600 detik!', 'danger')
+                return redirect(url_for('admin_settings'))
+            
+            if total_sessions < 1 or total_sessions > 20:
+                flash('Jumlah sesi harus antara 1-20!', 'danger')
+                return redirect(url_for('admin_settings'))
+            
+            config.session_duration = session_duration
+            config.total_sessions = total_sessions
+            config.updated_by = current_user.id
+            config.updated_at = datetime.utcnow()
+            
+            db.session.commit()
+            
+            flash(f'Konfigurasi berhasil diupdate! Durasi: {session_duration}s, Sesi: {total_sessions}', 'success')
+            return redirect(url_for('admin_settings'))
+            
+        except ValueError:
+            flash('Input tidak valid!', 'danger')
+            return redirect(url_for('admin_settings'))
+    
+    return render_template('admin_settings.html', config=config)
 
 @app.route('/admin/analytics')
 @login_required
@@ -351,11 +407,14 @@ def start_test():
         db.session.delete(active_test)
         db.session.commit()
     
+    # Get current test configuration
+    config = get_test_config()
+    
     # Create new active test with session timer
     now = datetime.utcnow()
     new_test = ActiveTest(
         user_id=current_user.id,
-        sessions_data=json.dumps([[] for _ in range(10)]),
+        sessions_data=json.dumps([[] for _ in range(config.total_sessions)]),
         current_session=0,
         start_time=now,
         session_start_time=now,  # Initialize session timer
@@ -364,32 +423,47 @@ def start_test():
     db.session.add(new_test)
     db.session.commit()
     
-    return jsonify({'success': True})
+    return jsonify({
+        'success': True,
+        'session_duration': config.session_duration,
+        'total_sessions': config.total_sessions
+    })
 
 @app.route('/check_active_test', methods=['GET'])
 @login_required
 def check_active_test():
     """Check if user has an active test and return its state with time validation"""
     active_test = ActiveTest.query.filter_by(user_id=current_user.id).first()
+    config = get_test_config()
     
     if active_test:
         # Calculate elapsed time for current session
         elapsed_seconds = (datetime.utcnow() - active_test.session_start_time).total_seconds()
-        remaining_seconds = max(0, 30 - int(elapsed_seconds))  # 30 seconds per session
+        remaining_seconds = max(0, config.session_duration - int(elapsed_seconds))
         
         # Check if session time expired
-        session_expired = elapsed_seconds >= 30
+        session_expired = elapsed_seconds >= config.session_duration
+        
+        # Count total sessions from sessions_data
+        sessions_data = json.loads(active_test.sessions_data)
+        total_sessions = len(sessions_data)
         
         return jsonify({
             'has_active_test': True,
             'current_session': active_test.current_session,
-            'sessions_data': json.loads(active_test.sessions_data),
+            'sessions_data': sessions_data,
             'remaining_seconds': remaining_seconds,
             'session_expired': session_expired,
-            'session_start_time': active_test.session_start_time.isoformat()
+            'session_start_time': active_test.session_start_time.isoformat(),
+            'session_duration': config.session_duration,
+            'total_sessions': total_sessions
         })
     else:
-        return jsonify({'has_active_test': False})
+        return jsonify({
+            'has_active_test': False,
+            'session_duration': config.session_duration,
+            'total_sessions': config.total_sessions
+        })
 
 @app.route('/get_question', methods=['GET'])
 @login_required
@@ -413,10 +487,13 @@ def submit_answer():
     if not active_test:
         return jsonify({'success': False, 'error': 'No active test found'}), 404
     
+    # Get test configuration
+    config = get_test_config()
+    
     # CRITICAL: Validate session time - prevent time manipulation
     elapsed_seconds = (datetime.utcnow() - active_test.session_start_time).total_seconds()
     
-    if elapsed_seconds > 30:  # 30 seconds per session
+    if elapsed_seconds > config.session_duration:
         return jsonify({
             'success': False, 
             'error': 'Session time expired',
@@ -483,10 +560,13 @@ def next_session():
     if not active_test:
         return jsonify({'success': False, 'error': 'No active test found'}), 404
     
+    # Get test configuration
+    config = get_test_config()
+    
     # Validate current session time has passed
     elapsed_seconds = (datetime.utcnow() - active_test.session_start_time).total_seconds()
     
-    if elapsed_seconds < 30:
+    if elapsed_seconds < config.session_duration:
         return jsonify({
             'success': False,
             'error': 'Session not finished yet'
@@ -499,8 +579,12 @@ def next_session():
     
     db.session.commit()
     
+    # Get total sessions from sessions_data
+    sessions_data = json.loads(active_test.sessions_data)
+    total_sessions = len(sessions_data)
+    
     # Check if test is complete
-    if active_test.current_session >= 10:
+    if active_test.current_session >= total_sessions:
         return jsonify({
             'success': True,
             'test_complete': True

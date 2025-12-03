@@ -203,8 +203,10 @@
     <div class="navbar">
         <h1>🔐 ADMIN DASHBOARD</h1>
         <div class="user-info">
+            <a href="{{ url_for('admin_settings') }}" class="admin-badge" style="text-decoration: none; margin-right: 10px; background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);">⚙️ Settings</a>
             <a href="{{ url_for('admin_analytics') }}" class="admin-badge" style="text-decoration: none; margin-right: 10px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">📊 Analytics</a>
             <span class="admin-badge">👑 ADMIN</span>
+            <span style="color: #333;">{{ current_user.username }}</span>
             <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
         </div>
     </div>

@@ -242,6 +242,10 @@
     </div>
     
     <div class="container">
+        <div class="sync-indicator" id="syncIndicator">
+            🔒 Timer Server-Side
+        </div>
+        
         
         <div class="header">
             <div class="session-info">
@@ -289,6 +293,8 @@
     <script>
         let currentSession = 0;
         let serverRemainingSeconds = 30;
+        let sessionDuration = 30;  // Will be loaded from server
+        let totalSessions = 10;    // Will be loaded from server
         let timerInterval;
         let syncInterval;
         let currentQuestion = {};
@@ -326,6 +332,10 @@
                 const data = await response.json();
                 
                 if (data.has_active_test) {
+                    // Update configuration from server
+                    sessionDuration = data.session_duration;
+                    totalSessions = data.total_sessions;
+                    
                     // Update timer from server
                     serverRemainingSeconds = data.remaining_seconds;
                     
@@ -348,6 +358,11 @@
             try {
                 const response = await fetch('/check_active_test');
                 const data = await response.json();
+                
+                // Load configuration
+                sessionDuration = data.session_duration;
+                totalSessions = data.total_sessions;
+                serverRemainingSeconds = sessionDuration;
                 
                 if (data.has_active_test) {
                     // Resume from server state
@@ -372,6 +387,10 @@
                         await moveToNextSession();
                     }
                 }
+                
+                // Update UI with total sessions
+                document.querySelector('.session-number').innerHTML = 
+                    `SESI <span id="currentSession">${currentSession + 1}</span> / ${totalSessions}`;
                 
                 testLoaded = true;
                 loadQuestion();
@@ -438,7 +457,7 @@
                 
                 if (result.success) {
                     currentSession = result.current_session;
-                    serverRemainingSeconds = 30;
+                    serverRemainingSeconds = sessionDuration;  // Use config duration
                     stats.answered = 0;
                     stats.correct = 0;
                     stats.wrong = 0;
