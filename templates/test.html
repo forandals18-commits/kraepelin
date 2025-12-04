@@ -2,13 +2,14 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tes Kreapelin - Sedang Berlangsung</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tes Pauli - Sedang Berlangsung</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
         
         body {
@@ -16,42 +17,31 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            flex-direction: column;
+            overflow-x: hidden;
         }
         
-        .container {
-            background: white;
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            text-align: center;
-            max-width: 500px;
-            width: 100%;
-            position: relative;
-        }
-        
+        /* Header Section */
         .header {
-            margin-bottom: 30px;
-        }
-        
-        .session-info {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             display: flex;
             justify-content: space-between;
-            margin-bottom: 20px;
-            font-size: 1.1em;
+            align-items: center;
+            flex-shrink: 0;
         }
         
         .session-number {
             color: #667eea;
             font-weight: bold;
+            font-size: 1.2em;
         }
         
         .timer {
             color: #764ba2;
             font-weight: bold;
-            font-size: 1.5em;
+            font-size: 2em;
         }
         
         .timer.warning {
@@ -64,64 +54,146 @@
             50% { opacity: 0.5; }
         }
         
+        .cancel-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        
+        .cancel-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        /* Main Content Container */
+        .container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            min-height: 0;
+        }
+        
+        /* Test Area - Responsive Flex Layout */
+        .test-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 50px;
+            max-width: 1400px;
+            width: 100%;
+        }
+        
+        /* Question Box */
         .question-box {
-            background: #f8f9fa;
-            padding: 40px;
-            border-radius: 15px;
-            margin: 30px 0;
+            background: white;
+            padding: 50px 60px;
+            border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            max-width: 600px;
         }
         
         .numbers {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            gap: 10px;
-            font-size: 3em;
+            gap: 30px;
+            font-size: 5em;
             font-weight: bold;
-            color: #333;
-            margin-bottom: 30px;
         }
         
         .number {
             color: #667eea;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .operator, .equals {
+            color: #764ba2;
+            font-size: 0.7em;
+        }
+        
+        /* Answer Section */
+        .answer-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            flex-shrink: 0;
         }
         
         .answer-input {
-            width: 100px;
-            height: 100px;
-            font-size: 3em;
+            width: 150px;
+            height: 150px;
+            font-size: 5em;
             text-align: center;
-            border: 3px solid #667eea;
-            border-radius: 15px;
+            border: 5px solid #667eea;
+            border-radius: 25px;
             outline: none;
             transition: all 0.3s;
+            background: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
         }
         
         .answer-input:focus {
             border-color: #764ba2;
-            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 0 40px rgba(102, 126, 234, 0.5);
+            transform: scale(1.05);
         }
         
         .answer-input.correct {
             border-color: #28a745;
             background: #d4edda;
+            animation: correctPulse 0.4s;
         }
         
         .answer-input.wrong {
             border-color: #dc3545;
             background: #f8d7da;
+            animation: shake 0.4s;
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-15px); }
+            75% { transform: translateX(15px); }
         }
         
         .answer-input:disabled {
             background: #e9ecef;
             cursor: not-allowed;
+            opacity: 0.7;
         }
         
+        .input-hint {
+            color: #666;
+            font-size: 1em;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        /* Stats Footer */
         .stats {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
             display: flex;
             justify-content: space-around;
-            margin-top: 20px;
-            font-size: 1em;
+            flex-shrink: 0;
         }
         
         .stat-item {
@@ -131,22 +203,24 @@
         .stat-label {
             color: #666;
             font-size: 0.9em;
+            margin-bottom: 5px;
         }
         
         .stat-value {
-            font-size: 1.5em;
+            font-size: 2em;
             font-weight: bold;
             color: #667eea;
         }
         
+        /* Session Notification */
         .session-notification {
             position: fixed;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             background: white;
-            padding: 40px 60px;
-            border-radius: 20px;
+            padding: 60px 100px;
+            border-radius: 30px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
             z-index: 1000;
             display: none;
@@ -155,7 +229,7 @@
         
         .session-notification.show {
             display: block;
-            animation: fadeIn 0.3s;
+            animation: fadeIn 0.4s;
         }
         
         @keyframes fadeIn {
@@ -179,57 +253,313 @@
         }
         
         .notification-title {
-            font-size: 2em;
+            font-size: 3.5em;
             color: #667eea;
             margin-bottom: 20px;
         }
         
         .notification-message {
-            font-size: 1.2em;
+            font-size: 1.6em;
             color: #666;
         }
         
-        .cancel-btn {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: #dc3545;
-            color: white;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 0.9em;
-            transition: all 0.3s;
-        }
-        
-        .cancel-btn:hover {
-            background: #c82333;
-        }
-        
-        .warning-message {
-            background: #fff3cd;
-            border: 2px solid #ffc107;
-            color: #856404;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            font-weight: bold;
-        }
-        
         .sync-indicator {
-            position: absolute;
-            top: 20px;
-            left: 20px;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
             font-size: 0.8em;
             color: #28a745;
+            background: white;
+            padding: 10px 18px;
+            border-radius: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 8px;
+            z-index: 100;
         }
         
         .sync-indicator.warning {
             color: #ffc107;
+        }
+        
+        /* ============================================
+           RESPONSIVE BREAKPOINTS
+           ============================================ */
+        
+        /* Large Desktop (1200px+) - Default styles above */
+        
+        /* Medium Desktop (992px - 1199px) */
+        @media (max-width: 1199px) {
+            .numbers {
+                font-size: 4em;
+                gap: 25px;
+            }
+            
+            .number {
+                min-width: 80px;
+            }
+            
+            .answer-input {
+                width: 130px;
+                height: 130px;
+                font-size: 4em;
+            }
+            
+            .question-box {
+                padding: 40px 50px;
+            }
+        }
+        
+        /* Tablet Landscape (768px - 991px) */
+        @media (max-width: 991px) {
+            .test-area {
+                gap: 40px;
+            }
+            
+            .numbers {
+                font-size: 3.5em;
+                gap: 20px;
+            }
+            
+            .number {
+                min-width: 70px;
+            }
+            
+            .answer-input {
+                width: 120px;
+                height: 120px;
+                font-size: 3.5em;
+            }
+            
+            .question-box {
+                padding: 35px 40px;
+            }
+            
+            .stat-value {
+                font-size: 1.8em;
+            }
+        }
+        
+        /* Tablet Portrait (576px - 767px) */
+        @media (max-width: 767px) {
+            .header {
+                padding: 15px 20px;
+            }
+            
+            .session-number {
+                font-size: 1em;
+            }
+            
+            .timer {
+                font-size: 1.6em;
+            }
+            
+            .test-area {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .question-box {
+                padding: 30px 35px;
+                width: 100%;
+                max-width: 500px;
+            }
+            
+            .numbers {
+                font-size: 3em;
+                gap: 18px;
+            }
+            
+            .number {
+                min-width: 60px;
+            }
+            
+            .answer-input {
+                width: 110px;
+                height: 110px;
+                font-size: 3em;
+            }
+            
+            .stats {
+                padding: 15px 20px;
+            }
+            
+            .stat-value {
+                font-size: 1.6em;
+            }
+            
+            .notification-title {
+                font-size: 2.5em;
+            }
+            
+            .notification-message {
+                font-size: 1.3em;
+            }
+            
+            .session-notification {
+                padding: 40px 60px;
+            }
+        }
+        
+        /* Mobile (380px - 575px) */
+        @media (max-width: 575px) {
+            .container {
+                padding: 20px 15px;
+            }
+            
+            .question-box {
+                padding: 25px 30px;
+            }
+            
+            .numbers {
+                font-size: 2.5em;
+                gap: 15px;
+            }
+            
+            .number {
+                min-width: 50px;
+            }
+            
+            .answer-input {
+                width: 100px;
+                height: 100px;
+                font-size: 2.8em;
+                border-width: 4px;
+            }
+            
+            .input-hint {
+                font-size: 0.9em;
+            }
+            
+            .stat-label {
+                font-size: 0.8em;
+            }
+            
+            .stat-value {
+                font-size: 1.5em;
+            }
+            
+            .cancel-btn {
+                padding: 8px 15px;
+                font-size: 0.85em;
+            }
+        }
+        
+        /* Small Mobile (< 380px) */
+        @media (max-width: 379px) {
+            .question-box {
+                padding: 20px 25px;
+            }
+            
+            .numbers {
+                font-size: 2em;
+                gap: 12px;
+            }
+            
+            .number {
+                min-width: 40px;
+            }
+            
+            .answer-input {
+                width: 85px;
+                height: 85px;
+                font-size: 2.3em;
+            }
+            
+            .session-notification {
+                padding: 30px 40px;
+            }
+            
+            .notification-title {
+                font-size: 2em;
+            }
+            
+            .notification-message {
+                font-size: 1.1em;
+            }
+        }
+        
+        /* Landscape Mode for Tablets/Phones */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .header {
+                padding: 12px 20px;
+            }
+            
+            .timer {
+                font-size: 1.5em;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .question-box {
+                padding: 25px 35px;
+            }
+            
+            .numbers {
+                font-size: 2.5em;
+            }
+            
+            .answer-input {
+                width: 90px;
+                height: 90px;
+                font-size: 2.5em;
+            }
+            
+            .stats {
+                padding: 12px 20px;
+            }
+            
+            .stat-value {
+                font-size: 1.4em;
+            }
+            
+            .sync-indicator {
+                bottom: 10px;
+                right: 10px;
+                padding: 8px 15px;
+                font-size: 0.75em;
+            }
+        }
+        
+        /* Very Short Landscape (Phones) */
+        @media (max-height: 450px) and (orientation: landscape) {
+            .header {
+                padding: 10px 15px;
+            }
+            
+            .session-number, .timer {
+                font-size: 1.2em;
+            }
+            
+            .question-box {
+                padding: 20px 30px;
+            }
+            
+            .numbers {
+                font-size: 2em;
+                gap: 15px;
+            }
+            
+            .answer-input {
+                width: 75px;
+                height: 75px;
+                font-size: 2em;
+            }
+            
+            .stats {
+                padding: 8px 15px;
+            }
+            
+            .stat-label {
+                font-size: 0.75em;
+            }
+            
+            .stat-value {
+                font-size: 1.2em;
+            }
         }
     </style>
 </head>
@@ -241,60 +571,67 @@
         <div class="notification-message">Mulai mengerjakan...</div>
     </div>
     
+    <div class="header">
+        <div class="session-number">
+            SESI <span id="currentSession">1</span> / <span id="totalSessionDisplay">10</span>
+        </div>
+        <div class="timer" id="timer">00:30</div>
+    </div>
+    
+    <div style="background: #fff3cd; border-bottom: 3px solid #ffc107; color: #856404; padding: 12px 20px; text-align: center; font-weight: 500; font-size: 0.9em;">
+        ⚠️ <strong>PERHATIAN:</strong> Jika Anda keluar atau menutup halaman ini, hasil tes akan disimpan otomatis dengan sisa soal dianggap 0. <strong>Tidak ada tombol batal!</strong>
+    </div>
+    
     <div class="container">
-        <div class="sync-indicator" id="syncIndicator">
-            🔒 Timer Server-Side
-        </div>
-        
-        
-        <div class="header">
-            <div class="session-info">
-                <div class="session-number">
-                    SESI <span id="currentSession">1</span> / 10
+        <div class="test-area">
+            <div class="question-box">
+                <div class="numbers">
+                    <div class="number" id="num1">-</div>
+                    <div class="operator">+</div>
+                    <div class="number" id="num2">-</div>
+                    <div class="equals">=</div>
                 </div>
-                <div class="timer" id="timer">00:30</div>
-            </div>
-        </div>
-        
-        <div class="question-box">
-            <div class="numbers">
-                <div class="number" id="num1">-</div>
-                <div style="color: #764ba2;">+</div>
-                <div class="number" id="num2">-</div>
-                <div style="color: #764ba2; font-size: 0.8em;">───</div>
             </div>
             
-            <input 
-                type="text" 
-                class="answer-input" 
-                id="answer" 
-                maxlength="1" 
-                autofocus
-                placeholder="?"
-            />
-        </div>
-        
-        <div class="stats">
-            <div class="stat-item">
-                <div class="stat-label">Dijawab</div>
-                <div class="stat-value" id="answered">0</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-label">Benar</div>
-                <div class="stat-value" id="correct" style="color: #28a745;">0</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-label">Salah</div>
-                <div class="stat-value" id="wrong" style="color: #dc3545;">0</div>
+            <div class="answer-section">
+                <input 
+                    type="text" 
+                    class="answer-input" 
+                    id="answer" 
+                    maxlength="1" 
+                    autofocus
+                    placeholder="?"
+                    inputmode="numeric"
+                />
+                <div class="input-hint">Ketik angka 0-9</div>
             </div>
         </div>
+    </div>
+    
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-label">Dijawab</div>
+            <div class="stat-value" id="answered">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Benar</div>
+            <div class="stat-value" id="correct" style="color: #28a745;">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Salah</div>
+            <div class="stat-value" id="wrong" style="color: #dc3545;">0</div>
+        </div>
+    </div>
+    
+    <div class="sync-indicator" id="syncIndicator">
+        🔒 Sync
     </div>
     
     <script>
         let currentSession = 0;
         let serverRemainingSeconds = 30;
-        let sessionDuration = 30;  // Will be loaded from server
-        let totalSessions = 10;    // Will be loaded from server
+        let sessionDuration = 30;
+        let totalSessions = 10;
         let timerInterval;
         let syncInterval;
         let currentQuestion = {};
@@ -306,24 +643,48 @@
         let testLoaded = false;
         let sessionStartTime = null;
         
-        // PREVENT BACK BUTTON
+        // PREVENT BACK BUTTON - Force Save
         history.pushState(null, null, location.href);
         window.onpopstate = function () {
-            if (confirm('Anda yakin ingin keluar dari tes? Progress akan hilang!')) {
-                cancelTest();
-            } else {
-                history.pushState(null, null, location.href);
-            }
+            history.pushState(null, null, location.href);
+            alert('⚠️ Anda tidak dapat kembali saat tes berlangsung!\n\nJika Anda menutup halaman ini, hasil tes akan disimpan secara otomatis dengan soal yang belum dikerjakan dianggap 0.');
         };
         
-        // PREVENT REFRESH/CLOSE
+        // FORCE SAVE on page close/refresh
         window.addEventListener('beforeunload', function (e) {
             if (!testLoaded) return;
             
+            // Trigger force save
+            forceSaveTest();
+            
             e.preventDefault();
-            e.returnValue = 'Tes sedang berlangsung. Yakin ingin keluar?';
+            e.returnValue = '⚠️ Tes akan disimpan otomatis jika Anda keluar. Sisa soal dianggap 0.';
             return e.returnValue;
         });
+        
+        // Force save when page is about to unload
+        window.addEventListener('unload', function() {
+            if (testLoaded) {
+                forceSaveTest();
+            }
+        });
+        
+        // Visibility change - force save when tab hidden/closed
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && testLoaded) {
+                forceSaveTest();
+            }
+        });
+        
+        // Prevent zoom on double tap (iOS)
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
         
         // SERVER-SIDE TIMER SYNC
         async function syncWithServer() {
@@ -332,14 +693,10 @@
                 const data = await response.json();
                 
                 if (data.has_active_test) {
-                    // Update configuration from server
                     sessionDuration = data.session_duration;
                     totalSessions = data.total_sessions;
-                    
-                    // Update timer from server
                     serverRemainingSeconds = data.remaining_seconds;
                     
-                    // Check if session expired on server
                     if (data.session_expired) {
                         await moveToNextSession();
                     }
@@ -349,7 +706,7 @@
             } catch (error) {
                 console.error('Sync error:', error);
                 document.getElementById('syncIndicator').classList.add('warning');
-                document.getElementById('syncIndicator').innerHTML = '⚠️ Sync Error';
+                document.getElementById('syncIndicator').innerHTML = '⚠️';
             }
         }
         
@@ -359,20 +716,17 @@
                 const response = await fetch('/check_active_test');
                 const data = await response.json();
                 
-                // Load configuration
                 sessionDuration = data.session_duration;
                 totalSessions = data.total_sessions;
                 serverRemainingSeconds = sessionDuration;
                 
                 if (data.has_active_test) {
-                    // Resume from server state
                     currentSession = data.current_session;
                     serverRemainingSeconds = data.remaining_seconds;
                     sessionStartTime = new Date(data.session_start_time);
                     
                     const sessionsData = data.sessions_data;
                     
-                    // Calculate stats from loaded data
                     if (sessionsData[currentSession]) {
                         stats.answered = sessionsData[currentSession].length;
                         stats.correct = sessionsData[currentSession].filter(item => item.is_correct).length;
@@ -382,21 +736,17 @@
                     
                     document.getElementById('currentSession').textContent = currentSession + 1;
                     
-                    // Check if session already expired
                     if (data.session_expired) {
                         await moveToNextSession();
                     }
                 }
                 
-                // Update UI with total sessions
-                document.querySelector('.session-number').innerHTML = 
-                    `SESI <span id="currentSession">${currentSession + 1}</span> / ${totalSessions}`;
+                document.getElementById('totalSessionDisplay').textContent = totalSessions;
                 
                 testLoaded = true;
                 loadQuestion();
                 startTimer();
                 
-                // Sync with server every 2 seconds
                 syncInterval = setInterval(syncWithServer, 2000);
                 
                 if (data.has_active_test && currentSession === 0) {
@@ -428,7 +778,6 @@
             const timerEl = document.getElementById('timer');
             timerEl.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
             
-            // Warning when < 10 seconds
             if (serverRemainingSeconds < 10) {
                 timerEl.classList.add('warning');
             } else {
@@ -457,7 +806,7 @@
                 
                 if (result.success) {
                     currentSession = result.current_session;
-                    serverRemainingSeconds = sessionDuration;  // Use config duration
+                    serverRemainingSeconds = sessionDuration;
                     stats.answered = 0;
                     stats.correct = 0;
                     stats.wrong = 0;
@@ -541,7 +890,7 @@
                 
                 setTimeout(() => {
                     loadQuestion();
-                }, 200);
+                }, 300);
             } catch (error) {
                 console.error('Submit error:', error);
                 answerInput.disabled = false;
@@ -555,25 +904,29 @@
             document.getElementById('wrong').textContent = stats.wrong;
         }
         
-        async function confirmCancel() {
-            if (confirm('Yakin ingin membatalkan tes? Semua progress akan hilang!')) {
-                await cancelTest();
-            }
-        }
-        
-        async function cancelTest() {
-            testLoaded = false;
-            clearInterval(timerInterval);
-            clearInterval(syncInterval);
+        // FORCE SAVE TEST - Called when user exits
+        function forceSaveTest() {
+            if (!testLoaded) return;
             
-            await fetch('/cancel_test', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
+            // Use sendBeacon for reliable sending on page unload
+            const data = JSON.stringify({
+                force_save: true
             });
             
-            window.location.href = '/user/dashboard';
+            // sendBeacon is more reliable for unload events
+            const saved = navigator.sendBeacon('/force_save_test', data);
+            
+            if (!saved) {
+                // Fallback to synchronous XHR
+                try {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', '/force_save_test', false); // synchronous
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+                    xhr.send(data);
+                } catch (error) {
+                    console.error('Force save failed:', error);
+                }
+            }
         }
         
         document.getElementById('answer').addEventListener('input', function(e) {

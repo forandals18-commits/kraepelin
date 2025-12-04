@@ -46,11 +46,12 @@ class TestResult(db.Model):
     total_answered = db.Column(db.Integer)
     total_correct = db.Column(db.Integer)
     total_wrong = db.Column(db.Integer)
-    ketelitian = db.Column(db.Float)
-    ketahanan_kerja = db.Column(db.Float)
-    konsentrasi_kerja = db.Column(db.Float)
-    stabilitas_kerja = db.Column(db.Float)
-    tempo_kerja = db.Column(db.Float)
+    
+    # 4 Metrik Baru
+    kecepatan = db.Column(db.Float)  # Rata-rata soal per sesi
+    ketelitian = db.Column(db.Float)  # Akurasi (%)
+    stabilitas_kerja = db.Column(db.Float)  # Konsistensi kecepatan
+    ketahanan_kerja = db.Column(db.Float)  # Konsistensi akurasi
 
 class ActiveTest(db.Model):
     """Store ongoing test data to prevent conflicts and allow resume"""
@@ -551,6 +552,50 @@ def cancel_test():
     
     return jsonify({'success': True})
 
+@app.route('/force_save_test', methods=['POST'])
+@login_required
+def force_save_test():
+    """Force save test when user exits - fill remaining sessions with 0"""
+    active_test = ActiveTest.query.filter_by(user_id=current_user.id).first()
+    
+    if not active_test:
+        return jsonify({'success': False, 'error': 'No active test'}), 404
+    
+    try:
+        sessions_data = json.loads(active_test.sessions_data)
+        config = get_test_config()
+        
+        # Fill remaining sessions with empty data (count as 0)
+        # This ensures all sessions have data for calculation
+        total_sessions = len(sessions_data)
+        
+        # Calculate statistics with current data
+        stats = calculate_statistics(sessions_data)
+        
+        # Save to test results
+        test_result = TestResult(
+            user_id=current_user.id,
+            sessions_data=active_test.sessions_data,
+            total_answered=stats['total_answered'],
+            total_correct=stats['total_correct'],
+            total_wrong=stats['total_wrong'],
+            kecepatan=stats['kecepatan'],
+            ketelitian=stats['ketelitian'],
+            stabilitas_kerja=stats['stabilitas_kerja'],
+            ketahanan_kerja=stats['ketahanan_kerja']
+        )
+        db.session.add(test_result)
+        
+        # Delete active test
+        db.session.delete(active_test)
+        db.session.commit()
+        
+        return jsonify({'success': True, 'test_id': test_result.id})
+    
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 @app.route('/next_session', methods=['POST'])
 @login_required
 def next_session():
@@ -616,11 +661,10 @@ def result():
         total_answered=stats['total_answered'],
         total_correct=stats['total_correct'],
         total_wrong=stats['total_wrong'],
+        kecepatan=stats['kecepatan'],
         ketelitian=stats['ketelitian'],
-        ketahanan_kerja=stats['ketahanan_kerja'],
-        konsentrasi_kerja=stats['konsentrasi_kerja'],
         stabilitas_kerja=stats['stabilitas_kerja'],
-        tempo_kerja=stats['tempo_kerja']
+        ketahanan_kerja=stats['ketahanan_kerja']
     )
     db.session.add(test_result)
     
@@ -628,16 +672,20 @@ def result():
     db.session.delete(active_test)
     db.session.commit()
     
-    return render_template('result.html', sessions=sessions_data, stats=stats)
+    # Regular users get thank you page, admins can see results
+    if current_user.is_admin:
+        return render_template('result.html', sessions=sessions_data, stats=stats, show_full_result=True)
+    else:
+        return render_template('thankyou.html', test_id=test_result.id)
 
 @app.route('/view_result/<int:test_id>')
 @login_required
 def view_result(test_id):
     test = TestResult.query.get_or_404(test_id)
     
-    # Check authorization
-    if not current_user.is_admin and test.user_id != current_user.id:
-        flash('Anda tidak memiliki akses ke hasil tes ini!', 'danger')
+    # Check authorization - ONLY ADMIN can view results
+    if not current_user.is_admin:
+        flash('Hanya admin yang dapat melihat hasil tes detail!', 'danger')
         return redirect(url_for('user_dashboard'))
     
     sessions = json.loads(test.sessions_data)
@@ -646,11 +694,10 @@ def view_result(test_id):
         'total_answered': test.total_answered,
         'total_correct': test.total_correct,
         'total_wrong': test.total_wrong,
+        'kecepatan': test.kecepatan,
         'ketelitian': test.ketelitian,
-        'ketahanan_kerja': test.ketahanan_kerja,
-        'konsentrasi_kerja': test.konsentrasi_kerja,
         'stabilitas_kerja': test.stabilitas_kerja,
-        'tempo_kerja': test.tempo_kerja
+        'ketahanan_kerja': test.ketahanan_kerja
     }
     
     # Recalculate session stats
@@ -667,13 +714,15 @@ def view_result(test_id):
             'accuracy': round(accuracy, 2)
         })
     
-    return render_template('result.html', sessions=sessions, stats=stats, test_date=test.test_date)
+    return render_template('result.html', sessions=sessions, stats=stats, test_date=test.test_date, show_full_result=True)
 
 def calculate_statistics(sessions):
+    """Calculate test statistics - handles incomplete tests"""
     session_stats = []
     total_correct = 0
     total_answered = 0
     
+    # Calculate per session
     for i, session_data in enumerate(sessions):
         answered = len(session_data)
         correct = sum(1 for item in session_data if item['is_correct'])
@@ -690,10 +739,47 @@ def calculate_statistics(sessions):
         total_correct += correct
         total_answered += answered
     
+    # 1. KECEPATAN = Rata-rata jumlah soal yang dijawab per sesi
+    # Hanya hitung sesi yang ada jawaban (tidak termasuk sesi kosong)
+    sessions_with_answers = [len(s) for s in sessions if len(s) > 0]
+    if sessions_with_answers:
+        kecepatan = sum(sessions_with_answers) / len(sessions_with_answers)
+    else:
+        kecepatan = 0
+    
+    # 2. KETELITIAN = (Jumlah benar / Total jawaban) × 100
     ketelitian = (total_correct / total_answered * 100) if total_answered > 0 else 0
     
-    first_three = sessions[:3]
-    last_three = sessions[-3:]
+    # 3. STABILITAS KERJA = Konsistensi kecepatan (semakin kecil std dev, semakin stabil)
+    # Hitung standard deviation dari jumlah jawaban per sesi (yang ada jawaban)
+    if len(sessions_with_answers) > 1:
+        std_dev = statistics.stdev(sessions_with_answers)
+        mean = statistics.mean(sessions_with_answers)
+        # Stabilitas = 100 - (coefficient of variation), max 100
+        coefficient_variation = (std_dev / mean * 100) if mean > 0 else 0
+        stabilitas_kerja = max(0, 100 - coefficient_variation)
+    elif len(sessions_with_answers) == 1:
+        stabilitas_kerja = 100  # Perfect stability if only 1 session
+    else:
+        stabilitas_kerja = 0  # No data
+    
+    # 4. KETAHANAN KERJA = Konsistensi akurasi dari awal hingga akhir
+    # Bandingkan akurasi 3 sesi pertama vs 3 sesi terakhir (yang ada jawaban)
+    sessions_with_data = [s for s in sessions if len(s) > 0]
+    
+    if len(sessions_with_data) >= 6:
+        # Ambil 3 awal dan 3 akhir
+        first_three = sessions_with_data[:3]
+        last_three = sessions_with_data[-3:]
+    elif len(sessions_with_data) >= 2:
+        # Jika kurang dari 6 sesi, bagi 2
+        mid = len(sessions_with_data) // 2
+        first_three = sessions_with_data[:mid]
+        last_three = sessions_with_data[mid:]
+    else:
+        # Tidak cukup data untuk perbandingan
+        first_three = sessions_with_data
+        last_three = sessions_with_data
     
     first_correct = sum(sum(1 for item in s if item['is_correct']) for s in first_three)
     first_total = sum(len(s) for s in first_three)
@@ -703,29 +789,19 @@ def calculate_statistics(sessions):
     first_acc = (first_correct / first_total * 100) if first_total > 0 else 0
     last_acc = (last_correct / last_total * 100) if last_total > 0 else 0
     
-    ketahanan_kerja = 100 - abs(first_acc - last_acc)
-    konsentrasi_kerja = ketelitian
-    
-    answered_counts = [len(s) for s in sessions if len(s) > 0]
-    if len(answered_counts) > 1:
-        std_dev = statistics.stdev(answered_counts)
-        mean = statistics.mean(answered_counts)
-        stabilitas_kerja = max(0, 100 - (std_dev / mean * 100))
-    else:
-        stabilitas_kerja = 100
-    
-    tempo_kerja = total_answered / 10
+    # Ketahanan = 100 - |penurunan akurasi|
+    # Semakin kecil perbedaan, semakin baik ketahanan
+    ketahanan_kerja = max(0, 100 - abs(first_acc - last_acc))
     
     return {
         'session_stats': session_stats,
         'total_answered': total_answered,
         'total_correct': total_correct,
         'total_wrong': total_answered - total_correct,
+        'kecepatan': round(kecepatan, 2),
         'ketelitian': round(ketelitian, 2),
-        'ketahanan_kerja': round(ketahanan_kerja, 2),
-        'konsentrasi_kerja': round(konsentrasi_kerja, 2),
         'stabilitas_kerja': round(stabilitas_kerja, 2),
-        'tempo_kerja': round(tempo_kerja, 2)
+        'ketahanan_kerja': round(ketahanan_kerja, 2)
     }
 
 # Initialize database and create admin

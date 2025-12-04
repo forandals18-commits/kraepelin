@@ -206,11 +206,17 @@
             {% if has_active_test %}
                 <div style="background: #fff3cd; border: 2px solid #ffc107; color: #856404; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
                     <strong>⚠️ Anda memiliki tes yang belum selesai!</strong><br>
-                    Klik tombol di bawah untuk melanjutkan tes.
+                    Klik tombol di bawah untuk melanjutkan tes.<br>
+                    <small style="display: block; margin-top: 10px; font-size: 0.9em;">
+                        ℹ️ <strong>Catatan:</strong> Jika Anda tidak melanjutkan dan memulai tes baru, tes sebelumnya akan otomatis tersimpan dengan sisa soal dianggap 0.
+                    </small>
                 </div>
                 <a href="{{ url_for('test') }}" class="btn-start">📝 LANJUTKAN TES</a>
             {% else %}
                 <p>Siap untuk mengikuti Tes Pauli? Klik tombol di bawah untuk memulai.</p>
+                <p style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 20px 0; color: #555; font-size: 0.95em;">
+                    ⚠️ <strong>Perhatian:</strong> Setelah tes dimulai, Anda tidak dapat membatalkan. Jika keluar paksa, hasil akan disimpan dengan sisa soal dianggap 0.
+                </p>
                 <form method="POST" action="{{ url_for('start_test') }}" onsubmit="redirectToTest(event)">
                     <button type="submit" class="btn-start">🚀 MULAI TES BARU</button>
                 </form>
@@ -228,8 +234,8 @@
                             <th>Total Soal</th>
                             <th>Benar</th>
                             <th>Ketelitian</th>
-                            <th>Tempo Kerja</th>
-                            <th>Aksi</th>
+                            <th>Kecepatan</th>
+                            <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -249,10 +255,8 @@
                                     <span class="score-badge score-poor">{{ test.ketelitian }}%</span>
                                 {% endif %}
                             </td>
-                            <td>{{ test.tempo_kerja }} soal/sesi</td>
-                            <td>
-                                <a href="{{ url_for('view_result', test_id=test.id) }}" class="btn-view">Lihat Detail</a>
-                            </td>
+                            <td>{{ test.kecepatan }} soal/sesi</td>
+                            <td><span style="color: #28a745;">✓ Selesai</span></td>
                         </tr>
                         {% endfor %}
                     </tbody>
