@@ -231,35 +231,9 @@
                     <thead>
                         <tr>
                             <th>Tanggal</th>
-                            <th>Total Soal</th>
-                            <th>Benar</th>
-                            <th>Ketelitian</th>
-                            <th>Kecepatan</th>
                             <th>Status</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        {% for test in tests %}
-                        <tr>
-                            <td>{{ test.test_date.strftime('%d/%m/%Y %H:%M') }}</td>
-                            <td>{{ test.total_answered }}</td>
-                            <td style="color: #28a745; font-weight: bold;">{{ test.total_correct }}</td>
-                            <td>
-                                {% if test.ketelitian >= 90 %}
-                                    <span class="score-badge score-excellent">{{ test.ketelitian }}%</span>
-                                {% elif test.ketelitian >= 80 %}
-                                    <span class="score-badge score-good">{{ test.ketelitian }}%</span>
-                                {% elif test.ketelitian >= 70 %}
-                                    <span class="score-badge score-average">{{ test.ketelitian }}%</span>
-                                {% else %}
-                                    <span class="score-badge score-poor">{{ test.ketelitian }}%</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ test.kecepatan }} soal/sesi</td>
-                            <td><span style="color: #28a745;">✓ Selesai</span></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
                 </table>
             {% else %}
                 <div class="no-data">
