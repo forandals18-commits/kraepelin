@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics - Tes Pauli</title>
+    <title>Analytics - Admin Dashboard</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {
@@ -35,19 +35,26 @@
             font-size: 1.8em;
         }
         
-        .admin-badge {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-size: 0.9em;
-            font-weight: bold;
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
         }
         
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 20px;
+        .btn-back {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-back:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
         }
         
         .btn-logout {
@@ -63,7 +70,6 @@
         
         .btn-logout:hover {
             background: #c82333;
-            transform: translateY(-2px);
         }
         
         .container {
@@ -73,14 +79,14 @@
         
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }
         
         .stat-card {
             background: white;
-            padding: 30px;
+            padding: 25px;
             border-radius: 15px;
             box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
             text-align: center;
@@ -98,46 +104,52 @@
             color: #667eea;
         }
         
-        .section-card {
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
             background: white;
             padding: 30px;
             border-radius: 15px;
             box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-            margin-bottom: 30px;
         }
         
-        .section-card h2 {
+        .chart-card h2 {
             color: #667eea;
             margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            font-size: 1.3em;
         }
         
-        .chart-container {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            height: 300px;
+        .chart-wrapper {
             position: relative;
+            height: 350px;
+        }
+        
+        .full-width-chart {
+            grid-column: 1 / -1;
         }
         
         table {
             width: 100%;
             border-collapse: collapse;
+            margin-top: 15px;
         }
         
         th {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 15px;
+            padding: 12px;
             text-align: left;
             font-weight: bold;
+            font-size: 0.9em;
         }
         
         td {
-            padding: 15px;
+            padding: 12px;
             border-bottom: 1px solid #e9ecef;
         }
         
@@ -145,18 +157,12 @@
             background: #f8f9fa;
         }
         
-        .no-data {
-            text-align: center;
-            padding: 40px;
-            color: #666;
-        }
-        
         .score-badge {
             display: inline-block;
-            padding: 5px 15px;
-            border-radius: 15px;
+            padding: 5px 12px;
+            border-radius: 12px;
             font-weight: bold;
-            font-size: 0.9em;
+            font-size: 0.85em;
         }
         
         .score-excellent {
@@ -169,111 +175,20 @@
             color: #0c5460;
         }
         
-        .score-average {
-            background: #fff3cd;
+        .rank-badge {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
             color: #856404;
-        }
-        
-        .score-poor {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-        
-        .metric-item {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-        }
-        
-        .metric-label {
-            color: #666;
-            font-size: 0.9em;
-            margin-bottom: 5px;
-        }
-        
-        .metric-value {
-            font-size: 1.5em;
+            padding: 5px 12px;
+            border-radius: 12px;
             font-weight: bold;
-            color: #667eea;
-        }
-        
-        .metric-unit {
-            font-size: 0.8em;
-            color: #764ba2;
-        }
-        
-        .export-buttons {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-        
-        .btn-export {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9em;
-        }
-        
-        .btn-export:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
-        }
-        
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-        
-        .tab-btn {
-            padding: 10px 20px;
-            background: #e9ecef;
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .tab-btn.active {
-            background: #667eea;
-            color: white;
-        }
-        
-        .tab-content {
-            display: none;
-        }
-        
-        .tab-content.active {
-            display: block;
         }
     </style>
 </head>
 <body>
     <div class="navbar">
         <h1>📊 ANALYTICS DASHBOARD</h1>
-        <div class="user-info">
-            <a href="{{ url_for('admin_dashboard') }}" class="admin-badge" style="text-decoration: none; margin-right: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🏠 Dashboard</a>
-            <a href="{{ url_for('admin_settings') }}" class="admin-badge" style="text-decoration: none; margin-right: 10px; background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);">⚙️ Settings</a>
-            <span class="admin-badge">👑 ADMIN</span>
-            <span style="color: #333;">{{ current_user.username }}</span>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn-back">← Kembali</a>
             <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
         </div>
     </div>
@@ -285,482 +200,124 @@
                 <div class="number">{{ total_users }}</div>
             </div>
             <div class="stat-card">
-                <h3>Total Tes Dilakukan</h3>
+                <h3>Total Tes</h3>
                 <div class="number">{{ total_tests }}</div>
             </div>
             <div class="stat-card">
-                <h3>Rata-rata Kecepatan</h3>
-                <div class="number">{{ avg_work_speed }}</div>
-                <small style="color: #666;">soal/menit</small>
+                <h3>Rata-rata Ketelitian</h3>
+                <div class="number" style="font-size: 2em;">{{ avg_ketelitian }}%</div>
             </div>
             <div class="stat-card">
-                <h3>Rata-rata Ketelitian</h3>
-                <div class="number">{{ avg_work_accuracy }}<small style="font-size: 0.5em;">%</small></div>
+                <h3>Rata-rata Kecepatan</h3>
+                <div class="number" style="font-size: 2em;">{{ avg_kecepatan }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Rata-rata Ketahanan</h3>
+                <div class="number" style="font-size: 2em;">{{ avg_ketahanan }}%</div>
             </div>
         </div>
         
-        <div class="tabs">
-            <button class="tab-btn active" onclick="showTab('overview')">📈 Overview</button>
-            <button class="tab-btn" onclick="showTab('topPerformers')">🏆 Top Performers</button>
-            <button class="tab-btn" onclick="showTab('userStats')">👥 User Statistics</button>
-            <button class="tab-btn" onclick="showTab('trends')">📊 Trends</button>
-        </div>
-        
-        <!-- Tab 1: Overview -->
-        <div class="tab-content active" id="overview">
-            <div class="section-card">
-                <h2>📈 Statistik Keseluruhan</h2>
-                
-                <div class="metrics-grid">
-                    <div class="metric-item">
-                        <div class="metric-label">Rata-rata Stabilitas</div>
-                        <div class="metric-value">{{ avg_work_stability }}<span class="metric-unit">%</span></div>
-                    </div>
-                    <div class="metric-item">
-                        <div class="metric-label">Rata-rata Ketahanan</div>
-                        <div class="metric-value">{{ avg_work_endurance }}<span class="metric-unit">%</span></div>
-                    </div>
-                    <div class="metric-item">
-                        <div class="metric-label">Tes Hari Ini</div>
-                        <div class="metric-value">
-                            {% set today = now().date() %}
-                            {% set today_tests = [] %}
-                            {% for test in all_tests %}
-                                {% if test.test_date.date() == today %}
-                                    {% set today_tests = today_tests.append(test) %}
-                                {% endif %}
-                            {% endfor %}
-                            {{ today_tests|length }}
-                        </div>
-                    </div>
-                    <div class="metric-item">
-                        <div class="metric-label">User Aktif</div>
-                        <div class="metric-value">
-                            {% set active_users = [] %}
-                            {% for user in users %}
-                                {% if user.tests|length > 0 %}
-                                    {% set active_users = active_users.append(user) %}
-                                {% endif %}
-                            {% endfor %}
-                            {{ active_users|length }}
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="export-buttons">
-                    <a href="{{ url_for('admin_export_all_data') }}" class="btn-export">
-                        📥 Export Data Lengkap (CSV)
-                    </a>
-                    <a href="{{ url_for('admin_export_excel') }}" class="btn-export">
-                        📊 Export Excel
-                    </a>
-                </div>
-            </div>
-            
-            <div class="section-card">
-                <h2>📊 Distribusi Kecepatan Kerja</h2>
-                <div class="chart-container">
-                    <canvas id="speedDistributionChart"></canvas>
-                </div>
-            </div>
-            
-            <div class="section-card">
-                <h2>📊 Distribusi Ketelitian</h2>
-                <div class="chart-container">
-                    <canvas id="accuracyDistributionChart"></canvas>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Tab 2: Top Performers -->
-        <div class="tab-content" id="topPerformers">
-            <div class="section-card">
-                <h2>🏆 Top 5 Kecepatan Kerja</h2>
-                
-                {% if top_speed %}
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Rank</th>
-                                <th>User</th>
-                                <th>Kecepatan</th>
-                                <th>Ketelitian</th>
-                                <th>Stabilitas</th>
-                                <th>Tanggal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for test in top_speed %}
-                            <tr>
-                                <td style="font-weight: bold; color: #667eea;">#{{ loop.index }}</td>
-                                <td><strong>{{ test.user.username }}</strong></td>
-                                <td style="color: #28a745; font-weight: bold;">{{ test.work_speed }} soal/menit</td>
-                                <td>
-                                    {% if test.work_accuracy >= 90 %}
-                                        <span class="score-badge score-excellent">{{ test.work_accuracy }}%</span>
-                                    {% elif test.work_accuracy >= 80 %}
-                                        <span class="score-badge score-good">{{ test.work_accuracy }}%</span>
-                                    {% elif test.work_accuracy >= 70 %}
-                                        <span class="score-badge score-average">{{ test.work_accuracy }}%</span>
-                                    {% else %}
-                                        <span class="score-badge score-poor">{{ test.work_accuracy }}%</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if test.work_stability >= 90 %}
-                                        <span class="score-badge score-excellent">{{ test.work_stability }}%</span>
-                                    {% elif test.work_stability >= 80 %}
-                                        <span class="score-badge score-good">{{ test.work_stability }}%</span>
-                                    {% elif test.work_stability >= 70 %}
-                                        <span class="score-badge score-average">{{ test.work_stability }}%</span>
-                                    {% else %}
-                                        <span class="score-badge score-poor">{{ test.work_stability }}%</span>
-                                    {% endif %}
-                                </td>
-                                <td>{{ test.test_date.strftime('%d/%m/%Y') }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                {% else %}
-                    <div class="no-data">
-                        <p>Belum ada data kecepatan.</p>
-                    </div>
-                {% endif %}
-            </div>
-            
-            <div class="section-card">
-                <h2>🎯 Top 5 Ketelitian</h2>
-                
-                {% if top_accuracy %}
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Rank</th>
-                                <th>User</th>
-                                <th>Ketelitian</th>
-                                <th>Kecepatan</th>
-                                <th>Ketahanan</th>
-                                <th>Tanggal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for test in top_accuracy %}
-                            <tr>
-                                <td style="font-weight: bold; color: #667eea;">#{{ loop.index }}</td>
-                                <td><strong>{{ test.user.username }}</strong></td>
-                                <td style="color: #28a745; font-weight: bold;">{{ test.work_accuracy }}%</td>
-                                <td>{{ test.work_speed }} soal/menit</td>
-                                <td>
-                                    {% if test.work_endurance >= 90 %}
-                                        <span class="score-badge score-excellent">{{ test.work_endurance }}%</span>
-                                    {% elif test.work_endurance >= 80 %}
-                                        <span class="score-badge score-good">{{ test.work_endurance }}%</span>
-                                    {% elif test.work_endurance >= 70 %}
-                                        <span class="score-badge score-average">{{ test.work_endurance }}%</span>
-                                    {% else %}
-                                        <span class="score-badge score-poor">{{ test.work_endurance }}%</span>
-                                    {% endif %}
-                                </td>
-                                <td>{{ test.test_date.strftime('%d/%m/%Y') }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                {% else %}
-                    <div class="no-data">
-                        <p>Belum ada data ketelitian.</p>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-        
-        <!-- Tab 3: User Statistics -->
-        <div class="tab-content" id="userStats">
-            <div class="section-card">
-                <h2>👥 Performa User</h2>
-                
-                {% if user_stats %}
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Username</th>
-                                <th>Jumlah Tes</th>
-                                <th>Rata-rata Kecepatan</th>
-                                <th>Rata-rata Ketelitian</th>
-                                <th>Rata-rata Stabilitas</th>
-                                <th>Rata-rata Ketahanan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for stat in user_stats %}
-                            <tr>
-                                <td><strong>{{ stat.username }}</strong></td>
-                                <td>{{ stat.total_tests }}</td>
-                                <td>{{ stat.avg_speed }} soal/menit</td>
-                                <td>
-                                    {% if stat.avg_accuracy >= 90 %}
-                                        <span class="score-badge score-excellent">{{ stat.avg_accuracy }}%</span>
-                                    {% elif stat.avg_accuracy >= 80 %}
-                                        <span class="score-badge score-good">{{ stat.avg_accuracy }}%</span>
-                                    {% elif stat.avg_accuracy >= 70 %}
-                                        <span class="score-badge score-average">{{ stat.avg_accuracy }}%</span>
-                                    {% else %}
-                                        <span class="score-badge score-poor">{{ stat.avg_accuracy }}%</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% set avg_stability = all_tests|selectattr('user.username', 'equalto', stat.username)|list %}
-                                    {% if avg_stability|length > 0 %}
-                                        {% set stability_sum = avg_stability|sum(attribute='work_stability') %}
-                                        {% set stability_avg = stability_sum / avg_stability|length %}
-                                        {{ "%.1f"|format(stability_avg) }}%
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% set avg_endurance = all_tests|selectattr('user.username', 'equalto', stat.username)|list %}
-                                    {% if avg_endurance|length > 0 %}
-                                        {% set endurance_sum = avg_endurance|sum(attribute='work_endurance') %}
-                                        {% set endurance_avg = endurance_sum / avg_endurance|length %}
-                                        {{ "%.1f"|format(endurance_avg) }}%
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                {% else %}
-                    <div class="no-data">
-                        <p>Belum ada data user.</p>
-                    </div>
-                {% endif %}
-            </div>
-            
-            <div class="section-card">
-                <h2>📊 Perbandingan Performa User</h2>
-                <div class="chart-container">
-                    <canvas id="userComparisonChart"></canvas>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Tab 4: Trends -->
-        <div class="tab-content" id="trends">
-            <div class="section-card">
-                <h2>📈 Tren Tes Harian (30 Hari Terakhir)</h2>
-                <div class="chart-container">
+        <div class="chart-grid">
+            <div class="chart-card full-width-chart">
+                <h2>📈 Aktivitas Tes (30 Hari Terakhir)</h2>
+                <div class="chart-wrapper">
                     <canvas id="dailyTestsChart"></canvas>
                 </div>
             </div>
             
-            <div class="section-card">
-                <h2>📈 Tren Metrik Waktu</h2>
-                <div class="chart-container" style="height: 400px;">
-                    <canvas id="metricsTrendChart"></canvas>
+            <div class="chart-card">
+                <h2>🎯 Perbandingan Metrik Rata-rata</h2>
+                <div class="chart-wrapper">
+                    <canvas id="averageMetricsChart"></canvas>
                 </div>
             </div>
+            
+            <div class="chart-card">
+                <h2>👥 Performa User (Ketelitian)</h2>
+                <div class="chart-wrapper">
+                    <canvas id="userPerformanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-card" style="margin-bottom: 30px;">
+            <h2>🏆 Top 5 - Ketelitian Tertinggi</h2>
+            {% if top_ketelitian %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>User</th>
+                            <th>Tanggal</th>
+                            <th>Ketelitian</th>
+                            <th>Total Soal</th>
+                            <th>Tempo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for test in top_ketelitian %}
+                        <tr>
+                            <td><span class="rank-badge">#{{ loop.index }}</span></td>
+                            <td><strong>{{ test.user.username }}</strong></td>
+                            <td>{{ test.test_date.strftime('%d/%m/%Y') }}</td>
+                            <td><span class="score-badge score-excellent">{{ test.ketelitian }}%</span></td>
+                            <td>{{ test.total_answered }}</td>
+                            <td>{{ test.tempo_kerja }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="text-align: center; padding: 30px; color: #666;">Belum ada data tes.</p>
+            {% endif %}
+        </div>
+        
+        <div class="chart-card">
+            <h2>⚡ Top 5 - Tempo Kerja Tercepat</h2>
+            {% if top_tempo %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>User</th>
+                            <th>Tanggal</th>
+                            <th>Tempo Kerja</th>
+                            <th>Total Soal</th>
+                            <th>Ketelitian</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for test in top_tempo %}
+                        <tr>
+                            <td><span class="rank-badge">#{{ loop.index }}</span></td>
+                            <td><strong>{{ test.user.username }}</strong></td>
+                            <td>{{ test.test_date.strftime('%d/%m/%Y') }}</td>
+                            <td><span class="score-badge score-good">{{ test.tempo_kerja }}</span></td>
+                            <td>{{ test.total_answered }}</td>
+                            <td>{{ test.ketelitian }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="text-align: center; padding: 30px; color: #666;">Belum ada data tes.</p>
+            {% endif %}
         </div>
     </div>
     
     <script>
-        // Tab functionality
-        function showTab(tabId) {
-            // Hide all tabs
-            document.querySelectorAll('.tab-content').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            
-            // Remove active class from all buttons
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            
-            // Show selected tab
-            document.getElementById(tabId).classList.add('active');
-            
-            // Activate selected button
-            event.target.classList.add('active');
-        }
+        // Daily Tests Chart
+        const dailyData = {{ daily_tests | tojson }};
+        const dailyLabels = Object.keys(dailyData);
+        const dailyValues = Object.values(dailyData);
         
-        // Chart 1: Speed Distribution
-        const speedCtx = document.getElementById('speedDistributionChart').getContext('2d');
-        const speedChart = new Chart(speedCtx, {
-            type: 'bar',
-            data: {
-                labels: ['<5', '5-9', '10-14', '≥15'],
-                datasets: [{
-                    label: 'Jumlah User',
-                    data: [12, 25, 18, 8], // Placeholder data
-                    backgroundColor: [
-                        'rgba(220, 53, 69, 0.7)',
-                        'rgba(253, 126, 20, 0.7)',
-                        'rgba(255, 193, 7, 0.7)',
-                        'rgba(40, 167, 69, 0.7)'
-                    ],
-                    borderColor: [
-                        '#dc3545',
-                        '#fd7e14',
-                        '#ffc107',
-                        '#28a745'
-                    ],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    title: {
-                        display: true,
-                        text: 'Distribusi Kecepatan Kerja (soal/menit)'
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: {
-                            display: true,
-                            text: 'Jumlah User'
-                        }
-                    },
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Kecepatan (soal/menit)'
-                        }
-                    }
-                }
-            }
-        });
-        
-        // Chart 2: Accuracy Distribution
-        const accuracyCtx = document.getElementById('accuracyDistributionChart').getContext('2d');
-        const accuracyChart = new Chart(accuracyCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['<75%', '75-84%', '85-92%', '93-97%', '≥98%'],
-                datasets: [{
-                    data: [5, 15, 25, 30, 25], // Placeholder data
-                    backgroundColor: [
-                        'rgba(220, 53, 69, 0.7)',
-                        'rgba(253, 126, 20, 0.7)',
-                        'rgba(255, 193, 7, 0.7)',
-                        'rgba(40, 167, 69, 0.7)',
-                        'rgba(23, 162, 184, 0.7)'
-                    ],
-                    borderColor: [
-                        '#dc3545',
-                        '#fd7e14',
-                        '#ffc107',
-                        '#28a745',
-                        '#17a2b8'
-                    ],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'right'
-                    },
-                    title: {
-                        display: true,
-                        text: 'Distribusi Ketelitian'
-                    }
-                }
-            }
-        });
-        
-        // Chart 3: User Comparison
-        const userCtx = document.getElementById('userComparisonChart').getContext('2d');
-        
-        // Sample user data
-        const userLabels = {{ user_stats|map(attribute='username')|list|tojson }};
-        const userSpeedData = {{ user_stats|map(attribute='avg_speed')|list|tojson }};
-        const userAccuracyData = {{ user_stats|map(attribute='avg_accuracy')|list|tojson }};
-        
-        const userChart = new Chart(userCtx, {
-            type: 'bar',
-            data: {
-                labels: userLabels,
-                datasets: [
-                    {
-                        label: 'Kecepatan (soal/menit)',
-                        data: userSpeedData,
-                        backgroundColor: 'rgba(102, 126, 234, 0.7)',
-                        borderColor: '#667eea',
-                        borderWidth: 1,
-                        yAxisID: 'y'
-                    },
-                    {
-                        label: 'Ketelitian (%)',
-                        data: userAccuracyData,
-                        backgroundColor: 'rgba(40, 167, 69, 0.7)',
-                        borderColor: '#28a745',
-                        borderWidth: 1,
-                        yAxisID: 'y1'
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    }
-                },
-                scales: {
-                    y: {
-                        type: 'linear',
-                        display: true,
-                        position: 'left',
-                        title: {
-                            display: true,
-                            text: 'Kecepatan (soal/menit)'
-                        },
-                        min: 0
-                    },
-                    y1: {
-                        type: 'linear',
-                        display: true,
-                        position: 'right',
-                        title: {
-                            display: true,
-                            text: 'Ketelitian (%)'
-                        },
-                        grid: {
-                            drawOnChartArea: false
-                        },
-                        min: 0,
-                        max: 100
-                    }
-                }
-            }
-        });
-        
-        // Chart 4: Daily Tests
-        const dailyCtx = document.getElementById('dailyTestsChart').getContext('2d');
-        
-        const dailyDates = {{ daily_tests.keys()|list|tojson }};
-        const dailyCounts = {{ daily_tests.values()|list|tojson }};
-        
-        const dailyChart = new Chart(dailyCtx, {
+        new Chart(document.getElementById('dailyTestsChart'), {
             type: 'line',
             data: {
-                labels: dailyDates,
+                labels: dailyLabels,
                 datasets: [{
                     label: 'Jumlah Tes',
-                    data: dailyCounts,
+                    data: dailyValues,
                     borderColor: '#667eea',
                     backgroundColor: 'rgba(102, 126, 234, 0.1)',
                     tension: 0.4,
@@ -770,124 +327,89 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {  
+                plugins: {
                     legend: {
                         display: false
-                    },
-                    title: {
-                        display: true,
-                        text: 'Tren Tes Harian'
                     }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
-                        title: {
-                            display: true,
-                            text: 'Jumlah Tes'
+                        ticks: {
+                            stepSize: 1
                         }
                     }
                 }
             }
         });
         
-        // Chart 5: Metrics Trend
-        const metricsCtx = document.getElementById('metricsTrendChart').getContext('2d');
-        
-        // Sample trend data
-        const trendDates = ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'];
-        const speedTrend = [8, 10, 12, 11];
-        const accuracyTrend = [75, 78, 82, 85];
-        const stabilityTrend = [70, 75, 78, 80];
-        const enduranceTrend = [75, 78, 82, 85];
-        
-        const metricsChart = new Chart(metricsCtx, {
-            type: 'line',
+        // Average Metrics Chart
+        new Chart(document.getElementById('averageMetricsChart'), {
+            type: 'radar',
             data: {
-                labels: trendDates,
-                datasets: [
-                    {
-                        label: 'Kecepatan',
-                        data: speedTrend,
-                        borderColor: '#667eea',
-                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
-                        tension: 0.4,
-                        yAxisID: 'y'
-                    },
-                    {
-                        label: 'Ketelitian',
-                        data: accuracyTrend,
-                        borderColor: '#28a745',
-                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
-                        tension: 0.4,
-                        yAxisID: 'y1'
-                    },
-                    {
-                        label: 'Stabilitas',
-                        data: stabilityTrend,
-                        borderColor: '#ffc107',
-                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
-                        tension: 0.4,
-                        yAxisID: 'y1'
-                    },
-                    {
-                        label: 'Ketahanan',
-                        data: enduranceTrend,
-                        borderColor: '#17a2b8',
-                        backgroundColor: 'rgba(23, 162, 184, 0.1)',
-                        tension: 0.4,
-                        yAxisID: 'y1'
-                    }
-                ]
+                labels: ['Ketelitian', 'Ketahanan', 'Konsentrasi', 'Stabilitas', 'Tempo/10'],
+                datasets: [{
+                    label: 'Rata-rata Sistem',
+                    data: [
+                        {{ avg_ketelitian }},
+                        {{ avg_ketahanan }},
+                        {{ avg_konsentrasi }},
+                        {{ avg_stabilitas }},
+                        {{ avg_tempo }}
+                    ],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                    pointBackgroundColor: '#667eea',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#667eea'
+                }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    },
-                    title: {
-                        display: true,
-                        text: 'Tren Metrik Waktu'
-                    }
-                },
                 scales: {
-                    y: {
-                        type: 'linear',
-                        display: true,
-                        position: 'left',
-                        title: {
-                            display: true,
-                            text: 'Kecepatan (soal/menit)'
-                        }
-                    },
-                    y1: {
-                        type: 'linear',
-                        display: true,
-                        position: 'right',
-                        title: {
-                            display: true,
-                            text: 'Persentase (%)'
-                        },
-                        grid: {
-                            drawOnChartArea: false
-                        },
-                        min: 0,
+                    r: {
+                        beginAtZero: true,
                         max: 100
                     }
                 }
             }
         });
         
-        // Update charts with real data if available
-        function updateChartsWithRealData() {
-            // This function would fetch real data from API
-            // For now using placeholder data
-        }
+        // User Performance Chart
+        const userStats = {{ user_stats | tojson }};
+        const usernames = userStats.map(u => u.username);
+        const userKetelitian = userStats.map(u => u.avg_ketelitian);
         
-        // Initialize
-        updateChartsWithRealData();
+        new Chart(document.getElementById('userPerformanceChart'), {
+            type: 'bar',
+            data: {
+                labels: usernames,
+                datasets: [{
+                    label: 'Rata-rata Ketelitian (%)',
+                    data: userKetelitian,
+                    backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                    borderColor: '#667eea',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
     </script>
 </body>
 </html>

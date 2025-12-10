@@ -292,7 +292,7 @@
                             <th>Total Soal</th>
                             <th>Benar</th>
                             <th>Ketelitian</th>
-                            <th>Tempo</th>
+                            <th>Kecepatan</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -314,7 +314,7 @@
                                     <span class="score-badge score-poor">{{ test.ketelitian }}%</span>
                                 {% endif %}
                             </td>
-                            <td>{{ test.tempo_kerja }}</td>
+                            <td>{{ test.kecepatan }}</td>
                             <td>
                                 <a href="{{ url_for('view_result', test_id=test.id) }}" class="btn btn-view">Lihat</a>
                             </td>

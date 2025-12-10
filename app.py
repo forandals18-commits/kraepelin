@@ -264,16 +264,15 @@ def admin_analytics():
     if total_tests > 0:
         avg_ketelitian = sum(t.ketelitian for t in all_tests) / total_tests
         avg_ketahanan = sum(t.ketahanan_kerja for t in all_tests) / total_tests
-        avg_konsentrasi = sum(t.konsentrasi_kerja for t in all_tests) / total_tests
         avg_stabilitas = sum(t.stabilitas_kerja for t in all_tests) / total_tests
-        avg_tempo = sum(t.tempo_kerja for t in all_tests) / total_tests
+        avg_kecepatan = sum(t.kecepatan for t in all_tests) / total_tests
     else:
-        avg_ketelitian = avg_ketahanan = avg_konsentrasi = avg_stabilitas = avg_tempo = 0
+        avg_ketelitian = avg_ketahanan = avg_stabilitas = avg_kecepatan = 0
     
     # Top performers
     if all_tests:
         top_ketelitian = sorted(all_tests, key=lambda x: x.ketelitian, reverse=True)[:5]
-        top_tempo = sorted(all_tests, key=lambda x: x.tempo_kerja, reverse=True)[:5]
+        top_tempo = sorted(all_tests, key=lambda x: x.kecepatan, reverse=True)[:5]
     else:
         top_ketelitian = []
         top_tempo = []
@@ -284,12 +283,12 @@ def admin_analytics():
         user_tests = [t for t in all_tests if t.user_id == user.id]
         if user_tests:
             avg_user_ketelitian = sum(t.ketelitian for t in user_tests) / len(user_tests)
-            avg_user_tempo = sum(t.tempo_kerja for t in user_tests) / len(user_tests)
+            avg_user_kecepatan = sum(t.kecepatan for t in user_tests) / len(user_tests)
             user_stats.append({
                 'username': user.username,
                 'total_tests': len(user_tests),
                 'avg_ketelitian': round(avg_user_ketelitian, 2),
-                'avg_tempo': round(avg_user_tempo, 2)
+                'avg_kecepatan': round(avg_user_kecepatan, 2)
             })
     
     # Tests over time (last 30 days)
@@ -311,9 +310,8 @@ def admin_analytics():
                          total_users=len(users),
                          avg_ketelitian=round(avg_ketelitian, 2),
                          avg_ketahanan=round(avg_ketahanan, 2),
-                         avg_konsentrasi=round(avg_konsentrasi, 2),
                          avg_stabilitas=round(avg_stabilitas, 2),
-                         avg_tempo=round(avg_tempo, 2),
+                         avg_kecepatan=round(avg_kecepatan, 2),
                          top_ketelitian=top_ketelitian,
                          top_tempo=top_tempo,
                          user_stats=user_stats,
@@ -336,10 +334,10 @@ def admin_export_all_data():
         csv_content += f"{user.username},{user.email},{user.created_at.strftime('%d/%m/%Y')},{len(user.tests)}\n"
     
     csv_content += "\n\nHASIL SEMUA TES\n"
-    csv_content += "User,Tanggal Tes,Total Soal,Benar,Salah,Ketelitian (%),Ketahanan Kerja (%),Konsentrasi Kerja (%),Stabilitas Kerja (%),Tempo Kerja\n"
+    csv_content += "User,Tanggal Tes,Total Soal,Benar,Salah,Ketelitian (%),Ketahanan Kerja (%),Stabilitas Kerja (%),Kecepatan\n"
     
     for test in all_tests:
-        csv_content += f"{test.user.username},{test.test_date.strftime('%d/%m/%Y %H:%M')},{test.total_answered},{test.total_correct},{test.total_wrong},{test.ketelitian},{test.ketahanan_kerja},{test.konsentrasi_kerja},{test.stabilitas_kerja},{test.tempo_kerja}\n"
+        csv_content += f"{test.user.username},{test.test_date.strftime('%d/%m/%Y %H:%M')},{test.total_answered},{test.total_correct},{test.total_wrong},{test.ketelitian},{test.ketahanan_kerja},{test.stabilitas_kerja},{test.kecepatan}\n"
     
     # Return as downloadable file
     from flask import Response
@@ -379,14 +377,14 @@ def admin_export_excel():
     
     html += '<h2>Hasil Semua Tes</h2>'
     html += '<table><tr><th>User</th><th>Tanggal Tes</th><th>Total Soal</th><th>Benar</th><th>Salah</th>'
-    html += '<th>Ketelitian (%)</th><th>Ketahanan (%)</th><th>Konsentrasi (%)</th><th>Stabilitas (%)</th><th>Tempo</th></tr>'
+    html += '<th>Ketelitian (%)</th><th>Ketahanan (%)</th><th>Stabilitas (%)</th><th>Kecepatan</th></tr>'
     
     for test in all_tests:
         html += f'<tr><td>{test.user.username}</td>'
         html += f'<td>{test.test_date.strftime("%d/%m/%Y %H:%M")}</td>'
         html += f'<td>{test.total_answered}</td><td>{test.total_correct}</td><td>{test.total_wrong}</td>'
         html += f'<td>{test.ketelitian}</td><td>{test.ketahanan_kerja}</td>'
-        html += f'<td>{test.konsentrasi_kerja}</td><td>{test.stabilitas_kerja}</td><td>{test.tempo_kerja}</td></tr>'
+        html += f'<td>{test.stabilitas_kerja}</td><td>{test.kecepatan}</td></tr>'
     
     html += '</table></body></html>'
     
