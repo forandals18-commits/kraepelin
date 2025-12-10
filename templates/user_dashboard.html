@@ -222,26 +222,6 @@
                 </form>
             {% endif %}
         </div>
-        
-        <div class="history-card">
-            <h2>📝 Riwayat Tes Anda</h2>
-            
-            {% if tests %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                </table>
-            {% else %}
-                <div class="no-data">
-                    <p>Belum ada riwayat tes. Mulai tes pertama Anda sekarang!</p>
-                </div>
-            {% endif %}
-        </div>
-    </div>
     
     <script>
         async function redirectToTest(event) {
