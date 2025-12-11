@@ -218,7 +218,7 @@
                             <th>Ketelitian</th>
                             <th>Ketahanan</th>
                             <th>Stabilitas</th>
-                            <th>Kecepatan</th>
+                            <th>Kecepatan (D)</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -230,18 +230,30 @@
                             <td style="color: #28a745; font-weight: bold;">{{ test.total_correct }}</td>
                             <td>
                                 {% if test.ketelitian >= 90 %}
-                                    <span class="score-badge score-excellent">{{ test.ketelitian }}%</span>
+                                    <span class="score-badge score-excellent">{{ "%.1f"|format(test.ketelitian) }}%</span>
                                 {% elif test.ketelitian >= 80 %}
-                                    <span class="score-badge score-good">{{ test.ketelitian }}%</span>
+                                    <span class="score-badge score-good">{{ "%.1f"|format(test.ketelitian) }}%</span>
                                 {% elif test.ketelitian >= 70 %}
-                                    <span class="score-badge score-average">{{ test.ketelitian }}%</span>
+                                    <span class="score-badge score-average">{{ "%.1f"|format(test.ketelitian) }}%</span>
                                 {% else %}
-                                    <span class="score-badge score-poor">{{ test.ketelitian }}%</span>
+                                    <span class="score-badge score-poor">{{ "%.1f"|format(test.ketelitian) }}%</span>
                                 {% endif %}
                             </td>
-                            <td>{{ test.ketahanan_kerja }}%</td>
-                            <td>{{ test.stabilitas_kerja }}%</td>
-                            <td>{{ test.kecepatan }}</td>
+                            <td>{{ "%.1f"|format(test.ketahanan_kerja) }}%</td>
+                            <td>{{ "%.1f"|format(test.stabilitas_kerja) }}%</td>
+                            <td>
+                                {% if test.total_answered >= 125 %}
+                                    <span style="color: #28a745;">⭐ Sangat Baik</span>
+                                {% elif test.total_answered >= 100 %}
+                                    <span style="color: #20c997;">✓ Baik</span>
+                                {% elif test.total_answered >= 75 %}
+                                    <span style="color: #667eea;">• Cukup</span>
+                                {% elif test.total_answered >= 50 %}
+                                    <span style="color: #ffc107;">⚠ Kurang</span>
+                                {% else %}
+                                    <span style="color: #dc3545;">✗ Sangat Kurang</span>
+                                {% endif %}
+                            </td>
                             <td>
                                 <a href="{{ url_for('view_result', test_id=test.id) }}" class="btn-view">Lihat Detail</a>
                             </td>

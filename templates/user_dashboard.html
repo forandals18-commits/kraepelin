@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Tes Pauli</title>
+    <title>Dashboard - Tes Kreapelin</title>
     <style>
         * {
             margin: 0;
@@ -192,7 +192,7 @@
 </head>
 <body>
     <div class="navbar">
-        <h1>📊 TES PAULI</h1>
+        <h1>📊 TES KREAPELIN</h1>
         <div class="user-info">
             <span class="user-name">👤 {{ current_user.username }}</span>
             <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
@@ -213,7 +213,7 @@
                 </div>
                 <a href="{{ url_for('test') }}" class="btn-start">📝 LANJUTKAN TES</a>
             {% else %}
-                <p>Siap untuk mengikuti Tes Pauli? Klik tombol di bawah untuk memulai.</p>
+                <p>Siap untuk mengikuti Tes Kreapelin? Klik tombol di bawah untuk memulai.</p>
                 <p style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 20px 0; color: #555; font-size: 0.95em;">
                     ⚠️ <strong>Perhatian:</strong> Setelah tes dimulai, Anda tidak dapat membatalkan. Jika keluar paksa, hasil akan disimpan dengan sisa soal dianggap 0.
                 </p>

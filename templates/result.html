@@ -205,7 +205,7 @@
 </head>
 <body>
     <div class="container">
-        <h1>📊 HASIL TES PAULI</h1>
+        <h1>📊 HASIL TES KREAPELIN</h1>
         
         {% if test_date %}
         <div class="test-info">
@@ -251,11 +251,17 @@
         <div class="metrics">
             <div class="metric-card">
                 <div class="metric-label">🚀 Kecepatan</div>
-                <div class="metric-value">{{ stats.kecepatan }}<span class="metric-unit"> soal/sesi</span></div>
+                <div class="metric-value">{{ stats.total_answered }}<span class="metric-unit"> soal</span></div>
+                <div style="color: #666; font-size: 0.9em; margin-top: 10px;">
+                    Kelas: {{ stats.d_class }} ({{ stats.kategori_kecepatan }})
+                </div>
             </div>
             <div class="metric-card">
                 <div class="metric-label">🎯 Ketelitian</div>
                 <div class="metric-value">{{ stats.ketelitian }}<span class="metric-unit">%</span></div>
+                <div style="color: #666; font-size: 0.9em; margin-top: 10px;">
+                    D<sub>max</sub>: {{ stats.d_max }}
+                </div>
             </div>
             <div class="metric-card">
                 <div class="metric-label">📊 Stabilitas Kerja</div>
@@ -270,29 +276,32 @@
         <div class="interpretation">
             <h3>📝 Interpretasi Hasil:</h3>
             <ul>
-                <li><strong>🚀 Kecepatan ({{ stats.kecepatan }} soal/sesi):</strong> 
-                    {% if stats.kecepatan >= 40 %}Sangat cepat, tempo kerja tinggi
-                    {% elif stats.kecepatan >= 25 %}Cepat, tempo kerja baik
-                    {% elif stats.kecepatan >= 15 %}Normal, tempo kerja cukup
-                    {% else %}Lambat, perlu meningkatkan kecepatan{% endif %}
+                <li><strong>🚀 Kecepatan ({{ stats.total_answered }} soal - {{ stats.kategori_kecepatan }}):</strong> 
+                    Total {{ stats.total_answered }} soal dikerjakan dalam {{ stats.session_stats|length }} sesi.
+                    {% if stats.total_answered >= 125 %}Tempo kerja sangat tinggi, produktivitas maksimal.
+                    {% elif stats.total_answered >= 100 %}Tempo kerja baik, di atas rata-rata.
+                    {% elif stats.total_answered >= 75 %}Tempo kerja cukup, dalam rentang normal.
+                    {% elif stats.total_answered >= 50 %}Tempo kerja di bawah rata-rata, perlu ditingkatkan.
+                    {% else %}Tempo kerja sangat lambat, perlu peningkatan signifikan.{% endif %}
                 </li>
                 <li><strong>🎯 Ketelitian ({{ stats.ketelitian }}%):</strong> 
-                    {% if stats.ketelitian >= 90 %}Sangat teliti, mampu bekerja dengan akurat
-                    {% elif stats.ketelitian >= 80 %}Teliti, tingkat kesalahan rendah
-                    {% elif stats.ketelitian >= 70 %}Cukup teliti, perlu peningkatan fokus
-                    {% else %}Perlu meningkatkan ketelitian dalam bekerja{% endif %}
+                    Dihitung dengan pembagi D<sub>max</sub> = {{ stats.d_max }} (batas kelas {{ stats.d_class }}).
+                    {% if stats.ketelitian >= 90 %}Sangat teliti, mampu bekerja dengan akurat.
+                    {% elif stats.ketelitian >= 80 %}Teliti, tingkat kesalahan rendah.
+                    {% elif stats.ketelitian >= 70 %}Cukup teliti, perlu peningkatan fokus.
+                    {% else %}Perlu meningkatkan ketelitian dalam bekerja.{% endif %}
                 </li>
                 <li><strong>📊 Stabilitas Kerja ({{ stats.stabilitas_kerja }}%):</strong> 
-                    {% if stats.stabilitas_kerja >= 90 %}Sangat stabil, kecepatan kerja konsisten
-                    {% elif stats.stabilitas_kerja >= 80 %}Stabil dengan variasi kecil
-                    {% elif stats.stabilitas_kerja >= 70 %}Cukup stabil namun ada fluktuasi
-                    {% else %}Perlu meningkatkan konsistensi tempo kerja{% endif %}
+                    {% if stats.stabilitas_kerja >= 90 %}Sangat stabil, kecepatan kerja konsisten.
+                    {% elif stats.stabilitas_kerja >= 80 %}Stabil dengan variasi kecil.
+                    {% elif stats.stabilitas_kerja >= 70 %}Cukup stabil namun ada fluktuasi.
+                    {% else %}Perlu meningkatkan konsistensi tempo kerja.{% endif %}
                 </li>
                 <li><strong>💪 Ketahanan Kerja ({{ stats.ketahanan_kerja }}%):</strong> 
-                    {% if stats.ketahanan_kerja >= 90 %}Konsisten dari awal hingga akhir, tidak mudah lelah
-                    {% elif stats.ketahanan_kerja >= 80 %}Ketahanan baik dengan sedikit penurunan
-                    {% elif stats.ketahanan_kerja >= 70 %}Terjadi penurunan performa di akhir
-                    {% else %}Perlu meningkatkan stamina kerja{% endif %}
+                    {% if stats.ketahanan_kerja >= 90 %}Konsisten dari awal hingga akhir, tidak mudah lelah.
+                    {% elif stats.ketahanan_kerja >= 80 %}Ketahanan baik dengan sedikit penurunan.
+                    {% elif stats.ketahanan_kerja >= 70 %}Terjadi penurunan performa di akhir.
+                    {% else %}Perlu meningkatkan stamina kerja.{% endif %}
                 </li>
             </ul>
         </div>
@@ -422,8 +431,11 @@
             });
             
             csv += '\nMetrik Psikologis\n';
-            csv += 'Kecepatan,{{ stats.kecepatan }}\n';
+            csv += 'Kecepatan (Total Soal),{{ stats.kecepatan }}\n';
+            csv += 'Kelas Kecepatan,{{ stats.d_class }}\n';
+            csv += 'Kategori,{{ stats.kategori_kecepatan }}\n';
             csv += 'Ketelitian,{{ stats.ketelitian }}%\n';
+            csv += 'D_max (Pembagi),{{ stats.d_max }}\n';
             csv += 'Stabilitas Kerja,{{ stats.stabilitas_kerja }}%\n';
             csv += 'Ketahanan Kerja,{{ stats.ketahanan_kerja }}%\n';
             
@@ -445,8 +457,10 @@
             html += '<h2>Metrik Psikologis</h2>';
             html += '<table border="1">';
             html += '<tr><th>Metrik</th><th>Nilai</th></tr>';
-            html += '<tr><td>Kecepatan</td><td>{{ stats.kecepatan }} soal/sesi</td></tr>';
+            html += '<tr><td>Kecepatan (Total Soal)</td><td>{{ stats.kecepatan }}</td></tr>';
+            html += '<tr><td>Kelas Kecepatan</td><td>{{ stats.d_class }} ({{ stats.kategori_kecepatan }})</td></tr>';
             html += '<tr><td>Ketelitian</td><td>{{ stats.ketelitian }}%</td></tr>';
+            html += '<tr><td>D_max (Pembagi Ketelitian)</td><td>{{ stats.d_max }}</td></tr>';
             html += '<tr><td>Stabilitas Kerja</td><td>{{ stats.stabilitas_kerja }}%</td></tr>';
             html += '<tr><td>Ketahanan Kerja</td><td>{{ stats.ketahanan_kerja }}%</td></tr>';
             html += '</table></body></html>';
